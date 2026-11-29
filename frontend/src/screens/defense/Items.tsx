@@ -34,10 +34,10 @@ export function Inventory({ s, armed, onUse }: { s: DefenseState; armed: number 
           const why = blockedReason(s, it), on = armed === k;
           return (
             <button key={k} className={`def-slot ${on ? "armed" : ""}`} disabled={!!why} aria-pressed={on} onClick={() => onUse(k)}
-              aria-label={`Slot ${k + 1}: ${ITEM_TEXT[it].name}. ${ITEM_TEXT[it].what}${why ? ` Not available: ${why}.` : ""}`} title={ITEM_TEXT[it].what}>
-              <kbd>{k + 1}</kbd>
-              <span className="def-slot-ico" aria-hidden="true">{ITEM_TEXT[it].icon}</span>
-              <span className="def-slot-name">{ITEM_TEXT[it].short}</span>
+              aria-label={`${k + 1} ${ITEM_TEXT[it].icon} ${ITEM_TEXT[it].short} ${on ? "Pick a qubit" : why ?? "Ready"}. ${ITEM_TEXT[it].name}: ${ITEM_TEXT[it].what}`} title={ITEM_TEXT[it].what}>
+              <kbd>{k + 1}</kbd>{" "}
+              <span className="def-slot-ico" aria-hidden="true">{ITEM_TEXT[it].icon}</span>{" "}
+              <span className="def-slot-name">{ITEM_TEXT[it].short}</span>{" "}
               <span className="def-slot-why">{on ? "Pick a qubit" : why ?? "Ready"}</span>
             </button>
           );
@@ -67,7 +67,7 @@ export function Shop({ s, onBuy, onSell }: { s: DefenseState; onBuy: (item: Item
               <span className="def-shop-ico" aria-hidden="true">{ITEM_TEXT[it].icon}</span>
               <span className="def-shop-text"><strong>{ITEM_TEXT[it].name}</strong><span className="small">{ITEM_TEXT[it].what}</span></span>
               <span className="def-shop-buy">
-                <button className="small" disabled={!ok} onClick={() => onBuy(it)} aria-label={`Buy ${ITEM_TEXT[it].name} for ${price} credits${why ? ` (${why})` : ""}`}>Buy · {price}</button>
+                <button className="small" disabled={!ok} onClick={() => onBuy(it)} aria-label={`Buy · ${price}: ${ITEM_TEXT[it].name} for ${price} credits${why ? ` (${why})` : ""}`}>Buy · {price}</button>
                 {why && <span className="def-shop-why">{why}</span>}
               </span>
             </li>
@@ -83,7 +83,7 @@ export function Shop({ s, onBuy, onSell }: { s: DefenseState; onBuy: (item: Item
               <li key={k} className="def-bag-slot">
                 <span className="def-shop-ico" aria-hidden="true">{ITEM_TEXT[it].icon}</span>
                 <span className="def-bag-name">{ITEM_TEXT[it].short}</span>
-                <button className="small ghost" onClick={() => onSell(k)} aria-label={`Sell ${ITEM_TEXT[it].name} for ${sellPrice(it)} credits`}>Sell +{sellPrice(it)}</button>
+                <button className="small ghost" onClick={() => onSell(k)} aria-label={`Sell +${sellPrice(it)}: ${ITEM_TEXT[it].name} for ${sellPrice(it)} credits`}>Sell +{sellPrice(it)}</button>
               </li>
             ) : <li key={k} className="def-bag-slot empty"><span className="muted small">Empty slot</span></li>;
           })}

@@ -29,7 +29,7 @@ export function Briefing({ region, onDone }: { region: RegionId; onDone: () => v
         <li><Icon name="star" /> <span>Survive {rules.waves.length} waves. You have {rules.shields} hearts.</span></li>
         {rules.gift.length > 0 && (
           <li><span className="def-brief-ico" aria-hidden="true">{ITEM_TEXT[rules.gift[0]].icon}</span>
-            <span>You start with: {rules.gift.map((it) => ITEM_TEXT[it].name).join(", ")}.</span></li>
+            <span>You start with: {[...new Set(rules.gift)].map((it) => { const n = rules.gift.filter((g) => g === it).length; return ITEM_TEXT[it].name + (n > 1 ? ` ×${n}` : ""); }).join(", ")}.</span></li>
         )}
       </ul>
       <button className="primary def-brief-ok" onClick={onDone} autoFocus><Icon name="check" /> Got it</button>

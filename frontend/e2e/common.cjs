@@ -3,7 +3,12 @@ const BASE_DEFAULT = "http://127.0.0.1:4173/";
 const baseUrl = () => process.argv[2] && /^https?:/.test(process.argv[2]) ? process.argv[2] : (process.env.QTA6_BASE || BASE_DEFAULT);
 
 /** Campaign save with five districts played, so every district (including the last one) is open. */
-const UNLOCKED_CAMPAIGN = JSON.stringify({ regions: { academy: { stars: 3, best: 1 }, neon_labs: { stars: 2, best: 1 }, sunset_bay: { stars: 1, best: 1 }, quantum_core: { stars: 3, best: 1 }, circuit_harbor: { stars: 3, best: 1 } }, storySeen: {} });
+const REGION_SAVE = { academy: { stars: 3, best: 1 }, neon_labs: { stars: 2, best: 1 }, sunset_bay: { stars: 1, best: 1 }, quantum_core: { stars: 3, best: 1 }, circuit_harbor: { stars: 3, best: 1 } };
+const SEEN_ALL = { academy: true, neon_labs: true, sunset_bay: true, quantum_core: true, circuit_harbor: true, nexus_central: true };
+/** every district open, mission briefings already seen (so the game screens start at the help panel / size chooser) */
+const UNLOCKED_CAMPAIGN = JSON.stringify({ regions: REGION_SAVE, storySeen: SEEN_ALL });
+/** every district open, no briefing seen yet: the first visit of a district shows "Mission briefing" */
+const UNSEEN_CAMPAIGN = JSON.stringify({ regions: REGION_SAVE, storySeen: {} });
 const REGIONS = ["academy", "neon_labs", "sunset_bay", "quantum_core", "circuit_harbor", "nexus_central"];
 
 /** Storage set before the first script runs: skips the opening (settings.introAuto = "skip" and the session flag), sound off, optional campaign save and settings. */
@@ -46,12 +51,15 @@ const gotoApp = async (page, base) => {
 /** From the main menu: open the campaign map, pick a district tab (0..5) and start it. Resolves when the game screen shows its heading. */
 const startRegion = async (page, index) => {
   await page.getByRole("button", { name: /^(Play|Continue) campaign/ }).click();
-  await page.getByRole("tab", { name: new RegExp(`^${index + 1}\.`) }).click();
+  await page.getByRole("tab").nth(index).click();
   await page.getByRole("button", { name: /^(Start mission|Play again)/ }).click();
   await page.locator(".defense").waitFor();
 };
 /** Dismisses the help panel of Endless mode / the first district if it is showing. */
-const dismissHelp = async (page) => { const b = page.getByRole("button", { name: "Let's go" }); if (await b.count()) await b.first().click(); };
+const dismissHelp = async (page) => {
+  const g = page.getByRole("button", { name: "Got it" }); if (await g.count()) await g.first().click();
+  const b = page.getByRole("button", { name: "Let's go" }); if (await b.count()) await b.first().click();
+};
 
 /** The screens shared by the a11y / responsive audits. Each `run(page)` starts from the main menu (campaign save present) and leaves the page in that state. */
 const SCENES = [
@@ -67,4 +75,4 @@ const SCENES = [
   ["circuit lab", async (p) => { await p.getByRole("button", { name: /^Circuit Lab/ }).click(); await p.getByRole("heading", { name: /Circuit Lab/ }).first().waitFor(); }],
   ["quick demo", async (p) => { await p.getByRole("button", { name: /^Quick Demo/ }).click(); await p.getByRole("heading", { name: "Quick Demo", level: 2 }).waitFor(); }],
 ];
-module.exports = { SCENES, baseUrl, UNLOCKED_CAMPAIGN, REGIONS, addStorage, attachIssues, fontNotes, gotoApp, blankPageRetries, startRegion, dismissHelp };
+module.exports = { UNSEEN_CAMPAIGN, SCENES, baseUrl, UNLOCKED_CAMPAIGN, REGIONS, addStorage, attachIssues, fontNotes, gotoApp, blankPageRetries, startRegion, dismissHelp };

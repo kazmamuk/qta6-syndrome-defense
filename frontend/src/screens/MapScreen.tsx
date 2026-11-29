@@ -68,7 +68,7 @@ export function MapScreen() {
             <MapSea />
             {MAP_DISTRICTS.map((m) => {
               const id = m.id as RegionId, o = isOpen(progress, id), r = progress.regions[id], selected = sel === id;
-              const label = `${m.name}: ${o ? (r ? `${r.stars} of 3 stars` : "open") : "locked"}${selected ? ", selected" : ""}`;
+              const label = `${REGION_ORDER.indexOf(id) + 1}. ${m.name} ${"★".repeat(r?.stars ?? 0)}${"☆".repeat(3 - (r?.stars ?? 0))}: ${o ? (r ? `${r.stars} of 3 stars` : "open") : "locked"}${selected ? ", selected" : ""}`;
               return (
                 <g key={m.id} className="district-hit" role="button" tabIndex={0} aria-label={label} aria-pressed={selected} onClick={() => pick(id)} onKeyDown={onKey(id)} style={{ color: m.color }}>
                   <polygon className="shape" points={m.points} fill={m.color} fillOpacity={!o ? 0.06 : selected ? 0.3 : 0.17} stroke={m.color} strokeWidth={selected ? 4 : 2} strokeDasharray={!o ? "8 6" : undefined} />

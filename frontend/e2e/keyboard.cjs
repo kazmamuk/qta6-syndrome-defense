@@ -39,11 +39,11 @@ const { baseUrl, UNLOCKED_CAMPAIGN, addStorage, gotoApp } = require("./common.cj
   try {
     const page = await newPage(null);
     await tabTo(page, (i) => /^Play campaign/.test(i.name)); await page.keyboard.press("Enter");
-    await tabTo(page, (i) => i.role === "tab" && /^1\./.test(i.name)); await page.keyboard.press("Enter");
+    await tabTo(page, (i) => i.role === "tab" && /^Quantum Academy/.test(i.name)); await page.keyboard.press("Enter");
     await tabTo(page, (i) => /^Start mission/.test(i.name)); await page.keyboard.press("Enter");
     await page.locator(".defense").waitFor();
     await tabTo(page, (i) => /^Let's go/.test(i.name)); await page.keyboard.press("Enter");
-    await tabTo(page, (i) => /^Size \d/.test(i.name)); await page.keyboard.press("Enter");
+    await tabTo(page, (i) => /d = \d/.test(i.name)); await page.keyboard.press("Enter");
     await page.locator("g.def-q").first().waitFor();
     check("A1 menu -> map -> district -> help -> code size, keyboard only", true);
     const errs = () => page.getByRole("button", { name: /Undo/ }).isEnabled().then(Number);

@@ -141,17 +141,17 @@ describe("campaign polish", () => {
     render(<Harness />);
     const credits = () => screen.getByText(/You have/).textContent;
     expect(credits()).toMatch(/30/);
-    fireEvent.click(screen.getByRole("button", { name: /Buy Decoder hint for 20/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Buy · 20: Decoder hint/ }));
     expect(credits()).toMatch(/10/);
     const bag = screen.getByRole("group", { name: "Your bag" });
     expect(within(bag).getByText("Hint")).toBeTruthy();
     // bag full: every buy button is disabled, with a reason
-    expect((screen.getByRole("button", { name: /Buy Sentinel/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: /Buy · 30: Sentinel/ }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getAllByText("Bag full").length).toBeGreaterThan(0);
-    fireEvent.click(within(bag).getByRole("button", { name: /Sell Sentinel for 15/ }));
+    fireEvent.click(within(bag).getByRole("button", { name: /Sell \+15: Sentinel/ }));
     expect(credits()).toMatch(/25/);
     expect(within(bag).queryByText("Sentinel")).toBeNull();
-    expect((screen.getByRole("button", { name: /Buy Decoder hint/ }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole("button", { name: /Buy · 20: Decoder hint/ }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("inventory: key 1 arms the sentinel, Esc cancels, key 2 uses Discard & retry", async () => {
@@ -160,12 +160,12 @@ describe("campaign polish", () => {
     fireEvent.click(screen.getByRole("button", { name: /Continue campaign|Play campaign/ }));
     fireEvent.click(screen.getByRole("tab", { name: /Neon Labs/ }));
     fireEvent.click(screen.getByRole("button", { name: /Play again/ }));
-    fireEvent.click(await screen.findByRole("button", { name: /Size 3:/ }, { timeout: 10000 }));
+    fireEvent.click(await screen.findByRole("button", { name: /d = 3/ }, { timeout: 10000 }));
     const inv = screen.getByRole("group", { name: /Your tools/ });
-    expect(within(inv).getByRole("button", { name: /Slot 1: Sentinel/ })).toBeTruthy();
+    expect(within(inv).getByRole("button", { name: /^1 S+ Sentinel/ })).toBeTruthy();
     act(() => { fireEvent.keyDown(window, { key: "1" }); });
     expect(screen.getByText(/Click a qubit to place the sentinel/)).toBeTruthy();
-    expect(within(inv).getByRole("button", { name: /Slot 1: Sentinel/ }).getAttribute("aria-pressed")).toBe("true");
+    expect(within(inv).getByRole("button", { name: /^1 S+ Sentinel/ }).getAttribute("aria-pressed")).toBe("true");
     act(() => { fireEvent.keyDown(window, { key: "Escape" }); });
     expect(screen.queryByText(/Click a qubit to place the sentinel/)).toBeNull();
     // some tools need one round of play first: wait for the clock to tick once
