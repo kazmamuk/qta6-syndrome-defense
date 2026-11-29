@@ -57,3 +57,11 @@ Honest list of what QTA6 does **not** do or does only partially (updated for Pha
 * **The new music has been measured, not heard** (levels, clipping, loop seam, the join between intro and loop: `phase5_audio_audit.md`); whether the groove "feels" like the intended mood, and whether the bar changes land well on the poster changes by ear, needs a listening review. Visual and audio clocks are synchronized by construction (the music joins at the next bar line computed from the opening's clock), not measured acoustically; output latency of a real device is not accounted for.
 * **The first poster is slightly longer in some engines** (about +0.3 to +0.7 s in headless WebKit) because it contains the first-paint latency.
 * **The inspiration is a format, not an asset:** nothing from any commercial game is used.
+
+## Syndrome Defense mode
+
+* **Code-capacity noise only:** independent X and Z errors on data qubits, perfect stabilizer measurements, no measurement errors, no circuit-level or correlated noise. X and Z errors are drawn independently (not depolarizing).
+* **Unweighted Union-Find** (growth by half-edges + peeling). It is fast but not optimal: at d = 3 it only beats an unprotected qubit below p ≈ 1.5–2 % per checkpoint (measured, see `defense_mode_validation.md`). The game shows that comparison instead of hiding it.
+* The d = 7 vs d = 3 crossing (p ≈ 0.08–0.11) is a finite-size crossing from 10 000 shots per point, **not a threshold estimate**.
+* The Qiskit Aer validation simulates the bit-flip syndrome-extraction circuit (one round) with a stabilizer simulator; phase flips are covered by the symmetry of the code, not simulated separately. Nothing was run on hardware.
+* "You vs Union-Find" counts are per player session and are not a study; no human playtest has been run yet.

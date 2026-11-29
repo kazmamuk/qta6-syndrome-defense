@@ -187,9 +187,16 @@ function VsDecoder({ s }: { s: DefenseState }) {
   );
 }
 
+/** `?wave=N` (1-8) starts at that wave: for presentations and for testing the later waves without playing through. */
+function startingGame(): DefenseState {
+  const g = newGame();
+  const w = Number(new URLSearchParams(window.location.search).get("wave"));
+  return Number.isInteger(w) && w >= 1 && w <= WAVE_P.length ? { ...g, wave: w - 1 } : g;
+}
+
 export function Defense({ onClose }: { onClose: () => void }) {
   const { sfx, reducedMotion } = useSettings();
-  const [s, setS] = useState<DefenseState>(() => newGame());
+  const [s, setS] = useState<DefenseState>(() => startingGame());
   const [paused, setPaused] = useState(false);
   const [speed, setSpeed] = useState<Speed>("normal");
   const [pending, setPending] = useState<{ next: DefenseState; verdict: Verdict } | null>(null);
@@ -244,7 +251,8 @@ export function Defense({ onClose }: { onClose: () => void }) {
   // keyboard: X / Z tool, P or Escape pause, Enter continue
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === "INPUT") return;
+      const el = e.target as HTMLInputElement | null;
+      if (el?.tagName === "SELECT" || (el?.tagName === "INPUT" && el.type !== "checkbox")) return;
       const k = e.key.toLowerCase();
       if (k === "x" || k === "z") setS((cur) => setTool(cur, k.toUpperCase() as Pauli));
       else if (k === "p") setPaused((v) => !v);
@@ -254,7 +262,7 @@ export function Defense({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [pending, continueOn]);
 
-  const restart = () => { setS(newGame()); setPending(null); setPaused(false); setHits(new Set()); };
+  const restart = () => { setS(startingGame()); setPending(null); setPaused(false); setHits(new Set()); };
   const synd = syndromes(s);
   const types = activeTypes(s.wave);
   const lit = types.reduce((a, t) => a + synd[t].reduce((x, y) => x + y, 0), 0);
