@@ -139,10 +139,12 @@ export function VsDecoder({ s }: { s: DefenseState }) {
   );
 }
 
-export function Summary({ s, best, onRestart, children }: { s: DefenseState; best: number; onRestart: () => void; children?: ReactNode }) {
+/** End screen. Campaign missions pass their own `title`, a `head` (stars and next steps, shown first) and hide the generic restart button. */
+export function Summary({ s, best, onRestart, children, title, head, showRestart = true }: { s: DefenseState; best: number; onRestart: () => void; children?: ReactNode; title?: string; head?: ReactNode; showRestart?: boolean }) {
   const won = s.phase === "won";
   return (
-    <Panel title={won ? T.summary.won : T.summary.lost} accent={won ? "success" : "failure"}>
+    <Panel title={title ?? (won ? T.summary.won : T.summary.lost)} accent={won ? "success" : "failure"}>
+      {head}
       <div className="metrics four">
         <Metric label={T.summary.score} value={s.score} />
         <Metric label={T.summary.best} value={Math.max(best, s.score)} />
@@ -151,7 +153,7 @@ export function Summary({ s, best, onRestart, children }: { s: DefenseState; bes
       </div>
       {children}
       <VsDecoder s={s} />
-      <div className="row"><button className="primary" onClick={onRestart}><Icon name="reset" /> {T.summary.again}</button></div>
+      {showRestart && <div className="row"><button className="primary" onClick={onRestart}><Icon name="reset" /> {T.summary.again}</button></div>}
     </Panel>
   );
 }

@@ -17,7 +17,7 @@ function Screen() {
   switch (screen.kind) {
     case "menu": return <MainMenu />;
     case "map": return <MapScreen />;
-    case "play": return <Defense key={screen.mission} mission={screen.mission} onExit={() => go(screen.mission === "arcade" ? { kind: "menu" } : { kind: "map" })} />;
+    case "play": return <Defense key={screen.mission} mission={screen.mission} onExit={() => go(screen.mission === "arcade" ? { kind: "menu" } : { kind: "map", focus: screen.mission })} />;
     case "demo": return <DemoTour onExit={() => go({ kind: "menu" })} />;
   }
 }

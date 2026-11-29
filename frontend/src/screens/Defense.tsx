@@ -7,10 +7,10 @@ import { useNav } from "../nav";
 import { starsFor, TARGETED, type MissionId, type RegionId } from "../defense/campaign";
 import { REGION_TEXT } from "../content/regions";
 import { Inventory, Shop } from "./defense/Items";
-import { Stars } from "./MapScreen";
+import { Briefing, CampaignResult, campaignTitle } from "./defense/Campaign";
 import { useSettings } from "../settings";
 import type { Pauli } from "../defense/code";
-import { buy, changeSize, flip, sell, useItem, newGame, resolveCheckpoint, setAssist, setLevel, setReveal, setTool, shownSyndromes, startWave, tick, tickMsOf, typesOf, WAVE_P, type DefenseState, type Level, type Verdict } from "../defense/game";
+import { buy, canUse, changeSize, flip, sell, useItem, newGame, resolveCheckpoint, setAssist, setLevel, setReveal, setTool, shownSyndromes, startWave, tick, tickMsOf, typesOf, WAVE_P, type DefenseState, type Level, type Verdict } from "../defense/game";
 import { Board } from "./defense/Board";
 import { BEST_KEY, DistanceChooser, Hud, SPEED, Summary, useQiskitData, VsDecoder, type Speed } from "./defense/Panels";
 import { T } from "./defense/text";
@@ -39,7 +39,7 @@ const readBest = () => Number(safeStorage()?.getItem(BEST_KEY) ?? 0) || 0;
 export function Defense({ mission = "arcade", onExit }: { mission?: MissionId; onExit: () => void }) {
   const { sfx, reducedMotion } = useSettings();
   const { overlay } = useUi();
-  const { record, go } = useNav();
+  const { record, progress, markStory } = useNav();
   const onClose = onExit;
   const region = mission === "arcade" ? null : (mission as RegionId);
   const [s, setS] = useState<DefenseState>(() => startingGame(mission));
@@ -54,6 +54,9 @@ export function Defense({ mission = "arcade", onExit }: { mission?: MissionId; o
   const litOf = (g: DefenseState) => { const y = shownSyndromes(g); return typesOf(g).reduce((a, ty) => a + y[ty].reduce((x, z) => x + z, 0), 0); };
   const [hits, setHits] = useState<Set<number>>(new Set());
   const [showHelp, setShowHelp] = useState(() => (mission === "arcade" || mission === "academy") && !new URLSearchParams(window.location.search).get("demoSummary"));
+  // first visit of a district: a short story briefing comes before everything else (also before the Academy help panel)
+  const [briefing, setBriefing] = useState(() => !!region && !progress.storySeen[region]);
+  const closeBriefing = () => { if (region) markStory(region); setBriefing(false); sfx("confirm"); };
   const [tutorial, setTutorial] = useState(false);
   const [undo, setUndo] = useState<{ q: number; t: Pauli }[]>([]); // the player's own fixes since the last checkpoint
   const qk = useQiskitData();
@@ -61,7 +64,7 @@ export function Defense({ mission = "arcade", onExit }: { mission?: MissionId; o
 
   // the clock
   useEffect(() => {
-    if (s.phase !== "running" || paused || pending || showHelp || tutorial || overlay) return;
+    if (s.phase !== "running" || paused || pending || showHelp || tutorial || briefing || overlay) return;
     const ms = tickMsOf(s) * SPEED[speed];
     const id = window.setInterval(() => {
       const before = litOf(sRef.current);
@@ -71,7 +74,7 @@ export function Defense({ mission = "arcade", onExit }: { mission?: MissionId; o
       if (state.phase === "running" && litOf(state) > before) sfx("checkOn"); else if (h.length) sfx("tick");
     }, ms);
     return () => window.clearInterval(id);
-  }, [s.phase, s.wave, s.level, s.mission, paused, pending, speed, showHelp, tutorial, overlay, sfx]);
+  }, [s.phase, s.wave, s.level, s.mission, paused, pending, speed, showHelp, tutorial, briefing, overlay, sfx]);
 
   // checkpoint: resolve, then animate the decoder
   useEffect(() => {
@@ -117,7 +120,7 @@ export function Defense({ mission = "arcade", onExit }: { mission?: MissionId; o
   }, [pending, sfx, armed]);
   const onUseItem = useCallback((slot: number) => {
     const cur = sRef.current, it = cur.items[slot];
-    if (!it || pending) return;
+    if (!it || pending || !canUse(cur, it)) return;
     if (TARGETED.includes(it)) { setArmed((a) => (a === slot ? null : slot)); sfx("select"); return; }
     const n = useItem(cur, slot);
     if (n !== cur) { setS(n); setArmed(null); sfx(it === "discard" ? "back" : "confirm"); if (it === "discard") setUndo([]); }
@@ -161,11 +164,12 @@ export function Defense({ mission = "arcade", onExit }: { mission?: MissionId; o
     <div className="defense">
       <div className="row def-head"><button onClick={onClose}>← {region ? "Map" : "Back"}</button><h2>{region ? REGION_TEXT[region].name : T.title}</h2>
         <span className="spacer" />
-        <button className="small ghost" onClick={() => setShowHelp(true)} aria-label={T.help.title}><Icon name="help" /></button>
+        {region && !briefing && <button className="small ghost" onClick={() => setBriefing(true)} aria-label="Show the mission briefing again"><Icon name="info" /></button>}
+        <button className="small ghost" onClick={() => { setBriefing(false); setShowHelp(true); }} aria-label={T.help.title}><Icon name="help" /></button>
       </div>
       <p className="muted small">{region ? REGION_TEXT[region].chapter : T.subtitle}</p>
 
-      {showHelp && (
+      {showHelp && !briefing && (
         <Panel title={T.help.title} accent="cyan" className="def-help">
           <div className="def-tut-offer"><span>{TUT_TEXT.offer}</span>
             <button className="primary" onClick={() => { setShowHelp(false); setTutorial(true); sfx("confirm"); }}><Icon name="help" /> {TUT_TEXT.open}</button></div>
@@ -176,14 +180,7 @@ export function Defense({ mission = "arcade", onExit }: { mission?: MissionId; o
         </Panel>
       )}
 
-      {tutorial ? <Tutorial onDone={() => setTutorial(false)} reducedMotion={reducedMotion} sfx={sfx} /> : (s.phase === "over" || s.phase === "won") && !pending ? <Summary s={s} best={readBest()} onRestart={restart}>
-          {region && (
-            <div className="def-result" role="status">
-              <p className="def-result-stars"><Stars n={starsFor(s.phase === "won", s.stats.failures)} /> {s.phase === "won" ? REGION_TEXT[region].win : "The district is not safe yet. Try again: the shop and your tools reset."}</p>
-              <p className="muted small">3 stars: no heart lost · 2 stars: one heart lost · 1 star: survived.{s.stats.discarded ? ` Rounds discarded: ${s.stats.discarded} (kept ${s.stats.checkpoints} of ${s.stats.checkpoints + s.stats.discarded}).` : ""}</p>
-              <div className="row"><button onClick={() => go({ kind: "map" })}>← Back to the map</button></div>
-            </div>
-          )}
+      {briefing && region ? <Briefing region={region} onDone={closeBriefing} /> : tutorial ? <Tutorial onDone={() => setTutorial(false)} reducedMotion={reducedMotion} sfx={sfx} /> : (s.phase === "over" || s.phase === "won") && !pending ? <Summary s={s} best={readBest()} onRestart={restart} {...(region ? { title: campaignTitle(s), showRestart: false, head: <CampaignResult region={region} s={s} onRetry={restart} /> } : {})}>
           <ThresholdChart s={s} qk={qk} />
         </Summary> : (
         <div className="def-layout">

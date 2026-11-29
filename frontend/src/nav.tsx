@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { REGION_ORDER, type MissionId, type RegionId } from "./defense/campaign";
 import { safeStorage } from "./storage";
 
-export type Screen = { kind: "menu" } | { kind: "map" } | { kind: "play"; mission: MissionId } | { kind: "demo" };
+export type Screen = { kind: "menu" } | { kind: "map"; /** district to select when the map opens */ focus?: RegionId } | { kind: "play"; mission: MissionId } | { kind: "demo" };
 
 export interface RegionRecord { stars: number; best: number }
 export interface CampaignProgress { regions: Partial<Record<RegionId, RegionRecord>>; storySeen: Partial<Record<RegionId, boolean>> }

@@ -1,48 +1,49 @@
 // Inventory bar (in play) and shop (between waves) of the Syndrome Defense campaign.
-import { INVENTORY_SLOTS, ITEM_PRICE, type ItemId } from "../../defense/campaign";
-import { canBuy, canUse, type DefenseState } from "../../defense/game";
+import { INVENTORY_SLOTS, ITEM_PRICE, MAX_SENTINELS, type ItemId } from "../../defense/campaign";
+import { canBuy, canUse, typesOf, type DefenseState } from "../../defense/game";
+import { ITEM_TEXT } from "../../content/items";
 
-export const ITEM_TEXT: Record<ItemId, { name: string; icon: string; what: string; real: string }> = {
-  hint: { name: "Decoder hint", icon: "?", what: "Rings the qubits the computer would fix for the lights you see now.", real: "A decoder suggestion (Union-Find)." },
-  sentinel: { name: "Sentinel", icon: "◉", what: "Put it on a qubit: it flashes the moment that qubit is hit. Lasts the whole wave.", real: "A flag qubit: an extra check that watches one spot." },
-  discard: { name: "Discard round", icon: "⨯", what: "Throw this round away and start it again. Nothing is judged, no heart lost.", real: "Post-selection: keep only runs without an alarm." },
-  remeasure: { name: "Re-measure", icon: "↻", what: "Measure again: fake lights disappear for 2 rounds.", real: "Repeated syndrome measurement against readout errors." },
-  shield: { name: "Decoupling shield", icon: "◇", what: "Phase flips (pink) happen half as often for one round of 6 ticks.", real: "Dynamical decoupling suppresses dephasing." },
-  calibrate: { name: "Calibrate", icon: "⚙", what: "Finds the hot qubit of this wave and repairs it.", real: "Device calibration finds and retunes a bad qubit." },
-  reset: { name: "Reset", icon: "⏻", what: "Brings a leaked (grey) qubit back into the code.", real: "A leakage-reduction / reset operation." },
-};
+export { ITEM_TEXT };
 
-/** why an item cannot be used right now (short), or null if it can */
+/** why an item cannot be used right now (short, plain), or null if it can */
 export function blockedReason(s: DefenseState, item: ItemId): string | null {
   if (canUse(s, item)) return null;
-  if (s.phase !== "running") return "only during a round";
+  if (s.phase === "checkpoint") return "Wait for the check";
+  if (s.phase !== "running") return "Use it during play";
+  if (s.tick === 0 && (item === "hint" || item === "remeasure" || item === "discard")) return "Wait for the first round";
   switch (item) {
-    case "sentinel": return "all sentinels placed";
-    case "remeasure": return s.mission.readout > 0 ? "already clear" : "no fake lights here";
-    case "shield": return s.mech.shield > 0 ? "already active" : "no phase flips now";
-    case "calibrate": return "already calibrated";
-    case "reset": return "no leaked qubit";
-    default: return "not now";
+    case "sentinel": return `All ${MAX_SENTINELS} placed`;
+    case "remeasure": return s.mission.readout > 0 ? "Lights are true now" : "No fake lights here";
+    case "shield": return s.mech.shield > 0 ? "Already on" : !typesOf(s).includes("Z") ? "No pink errors yet" : "Not now";
+    case "calibrate": return s.mission.hot > 0 ? "Done this wave" : "No hot qubit here";
+    case "reset": return "No grey qubit";
+    default: return "Not now";
   }
 }
+
+const sellPrice = (it: ItemId) => Math.floor(ITEM_PRICE[it] / 2);
 
 export function Inventory({ s, armed, onUse }: { s: DefenseState; armed: number | null; onUse: (slot: number) => void }) {
   if (!s.mission.shop.length && !s.items.length) return null;
   return (
-    <div className="def-inv" role="group" aria-label="Your tools (keys 1, 2, 3)">
-      {Array.from({ length: INVENTORY_SLOTS }, (_, k) => {
-        const it = s.items[k];
-        if (!it) return <div key={k} className="def-slot empty" aria-label={`Slot ${k + 1}: empty`}><kbd>{k + 1}</kbd><span className="muted small">empty</span></div>;
-        const why = blockedReason(s, it);
-        return (
-          <button key={k} className={`def-slot ${armed === k ? "armed" : ""}`} disabled={!!why} aria-pressed={armed === k} onClick={() => onUse(k)}
-            aria-label={`Slot ${k + 1}: ${ITEM_TEXT[it].name}. ${ITEM_TEXT[it].what}${why ? ` Not available: ${why}.` : ""}`} title={ITEM_TEXT[it].what}>
-            <kbd>{k + 1}</kbd><span className="def-slot-ico" aria-hidden="true">{ITEM_TEXT[it].icon}</span><span className="def-slot-name">{ITEM_TEXT[it].name}</span>
-            {why && <span className="def-slot-why small">{why}</span>}
-          </button>
-        );
-      })}
-      {armed !== null && <p className="def-armed small" role="status">Click a qubit to place the sentinel (Esc to cancel).</p>}
+    <div className="def-inv-wrap">
+      <div className="def-inv" role="group" aria-label="Your tools (keys 1, 2, 3)">
+        {Array.from({ length: INVENTORY_SLOTS }, (_, k) => {
+          const it = s.items[k];
+          if (!it) return <div key={k} className="def-slot empty" aria-label={`Slot ${k + 1}: empty`}><kbd>{k + 1}</kbd><span className="def-slot-ico" aria-hidden="true" /><span className="def-slot-name">Empty</span></div>;
+          const why = blockedReason(s, it), on = armed === k;
+          return (
+            <button key={k} className={`def-slot ${on ? "armed" : ""}`} disabled={!!why} aria-pressed={on} onClick={() => onUse(k)}
+              aria-label={`Slot ${k + 1}: ${ITEM_TEXT[it].name}. ${ITEM_TEXT[it].what}${why ? ` Not available: ${why}.` : ""}`} title={ITEM_TEXT[it].what}>
+              <kbd>{k + 1}</kbd>
+              <span className="def-slot-ico" aria-hidden="true">{ITEM_TEXT[it].icon}</span>
+              <span className="def-slot-name">{ITEM_TEXT[it].short}</span>
+              <span className="def-slot-why">{on ? "Pick a qubit" : why ?? "Ready"}</span>
+            </button>
+          );
+        })}
+      </div>
+      {armed !== null && <p className="def-armed" role="status"><span className="def-armed-dot" aria-hidden="true" />Click a qubit to place the sentinel. <kbd>Esc</kbd> cancels.</p>}
     </div>
   );
 }
@@ -52,23 +53,42 @@ export function Shop({ s, onBuy, onSell }: { s: DefenseState; onBuy: (item: Item
   const full = s.items.length >= INVENTORY_SLOTS;
   return (
     <section className="def-shop" aria-label="Shop">
-      <div className="row spread"><h4>Shop</h4><span className="chip">{s.credits} credits</span></div>
-      <p className="muted small">You earn credits at every check you survive. You can carry {INVENTORY_SLOTS} tools.{full ? " Your bag is full: sell one to buy another." : ""}</p>
+      <div className="def-shop-head">
+        <h4>Shop</h4>
+        <span className="chip def-credits" aria-live="polite">You have <strong>{s.credits}</strong> credits</span>
+      </div>
+      <p className="muted small def-shop-note">Earn credits at every check you pass. Your bag holds {INVENTORY_SLOTS} tools.</p>
       <ul className="def-shop-list">
-        {s.mission.shop.map((it) => (
-          <li key={it} className="def-shop-item">
-            <span className="def-slot-ico" aria-hidden="true">{ITEM_TEXT[it].icon}</span>
-            <span className="def-shop-text"><strong>{ITEM_TEXT[it].name}</strong><span className="small">{ITEM_TEXT[it].what}</span><span className="muted small">{ITEM_TEXT[it].real}</span></span>
-            <button className="small" disabled={!canBuy(s, it)} onClick={() => onBuy(it)} aria-label={`Buy ${ITEM_TEXT[it].name} for ${ITEM_PRICE[it]} credits`}>{ITEM_PRICE[it]} cr</button>
-          </li>
-        ))}
+        {s.mission.shop.map((it) => {
+          const ok = canBuy(s, it), price = ITEM_PRICE[it];
+          const why = ok ? null : full ? "Bag full" : s.credits < price ? `Need ${price - s.credits} more` : null;
+          return (
+            <li key={it} className={`def-shop-item ${ok ? "" : "off"}`} title={ITEM_TEXT[it].real}>
+              <span className="def-shop-ico" aria-hidden="true">{ITEM_TEXT[it].icon}</span>
+              <span className="def-shop-text"><strong>{ITEM_TEXT[it].name}</strong><span className="small">{ITEM_TEXT[it].what}</span></span>
+              <span className="def-shop-buy">
+                <button className="small" disabled={!ok} onClick={() => onBuy(it)} aria-label={`Buy ${ITEM_TEXT[it].name} for ${price} credits${why ? ` (${why})` : ""}`}>Buy · {price}</button>
+                {why && <span className="def-shop-why">{why}</span>}
+              </span>
+            </li>
+          );
+        })}
       </ul>
-      {s.items.length > 0 && (
-        <div className="def-bag" role="group" aria-label="Your bag">
-          <span className="small">Your bag:</span>
-          {s.items.map((it, k) => <button key={k} className="small ghost" onClick={() => onSell(k)} aria-label={`Sell ${ITEM_TEXT[it].name} for ${Math.floor(ITEM_PRICE[it] / 2)} credits`}>{ITEM_TEXT[it].icon} {ITEM_TEXT[it].name} · sell {Math.floor(ITEM_PRICE[it] / 2)}</button>)}
-        </div>
-      )}
+      <div className="def-bag" role="group" aria-label="Your bag">
+        <span className="def-bag-label small">Your bag {s.items.length} / {INVENTORY_SLOTS}{full ? " · full: sell a tool to make room" : ""}</span>
+        <ul className="def-bag-slots">
+          {Array.from({ length: INVENTORY_SLOTS }, (_, k) => {
+            const it = s.items[k];
+            return it ? (
+              <li key={k} className="def-bag-slot">
+                <span className="def-shop-ico" aria-hidden="true">{ITEM_TEXT[it].icon}</span>
+                <span className="def-bag-name">{ITEM_TEXT[it].short}</span>
+                <button className="small ghost" onClick={() => onSell(k)} aria-label={`Sell ${ITEM_TEXT[it].name} for ${sellPrice(it)} credits`}>Sell +{sellPrice(it)}</button>
+              </li>
+            ) : <li key={k} className="def-bag-slot empty"><span className="muted small">Empty slot</span></li>;
+          })}
+        </ul>
+      </div>
     </section>
   );
 }

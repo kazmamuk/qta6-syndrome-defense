@@ -1,7 +1,8 @@
-import { useState, type KeyboardEvent } from "react";
+import { useState, type CSSProperties, type KeyboardEvent } from "react";
 import { DistrictScene, Icon, MAP_DISTRICTS, MapBlocks, MapSea, Portrait } from "../art";
 import { CAST, DISTRICT_ART } from "../content/narrative";
 import { REGION_TEXT } from "../content/regions";
+import { ITEM_TEXT, newTools } from "../content/items";
 import { MISSIONS, REGION_ORDER, type RegionId } from "../defense/campaign";
 import { isOpen, nextRegion, totalStars, useNav } from "../nav";
 import { useSettings } from "../settings";
@@ -10,34 +11,58 @@ export const Stars = ({ n, max = 3 }: { n: number; max?: number }) => (
   <span className="stars" aria-label={`${n} of ${max} stars`}>{"★".repeat(n)}<span className="muted">{"☆".repeat(Math.max(0, max - n))}</span></span>
 );
 
+const tint = (color: string) => ({ "--d": color }) as CSSProperties;
+
 /** The campaign: six districts of Quantum City, one Syndrome Defense mission each, opened in order. */
 export function MapScreen() {
-  const { progress, go } = useNav();
+  const { progress, go, screen } = useNav();
   const { sfx } = useSettings();
   const next = nextRegion(progress);
-  const [sel, setSel] = useState<RegionId>(() => next ?? "academy");
+  const focus = screen.kind === "map" ? screen.focus : undefined;
+  const [sel, setSel] = useState<RegionId>(() => focus ?? next ?? "academy");
   const pick = (id: RegionId) => { sfx("select"); setSel(id); };
   const onKey = (id: RegionId) => (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(id); } };
   const t = REGION_TEXT[sel], art = DISTRICT_ART[sel], rec = progress.regions[sel], open = isOpen(progress, sel), rules = MISSIONS[sel];
   const prev = REGION_ORDER[REGION_ORDER.indexOf(sel) - 1];
-  const start = () => { sfx("confirm"); go({ kind: "play", mission: sel }); };
+  const play = (id: RegionId) => { sfx("confirm"); go({ kind: "play", mission: id }); };
+  const tools = newTools(sel);
+  const stars = totalStars(progress);
   return (
     <div className="campaign">
-      <div className="row spread">
-        <div className="row"><button onClick={() => go({ kind: "menu" })}>← Menu</button><h2 style={{ margin: 0 }}>Quantum City</h2></div>
-        <span className="chip"><Icon name="star" /> {totalStars(progress)} / 18 stars</span>
+      <div className="camp-top">
+        <button onClick={() => go({ kind: "menu" })}>← Menu</button>
+        <h2>Quantum City</h2>
+        <span className="chip camp-total"><Icon name="star" /> {stars} / 18 stars</span>
       </div>
-      <div role="tablist" aria-label="Districts" className="district-tabs">
+
+      {next ? (
+        <div className="camp-next">
+          <span className="camp-next-text"><span className="muted small">Next mission</span><strong>{REGION_ORDER.indexOf(next) + 1}. {REGION_TEXT[next].name}</strong></span>
+          <button className="primary" onClick={() => play(next)}><Icon name="play" /> Play next</button>
+        </div>
+      ) : (
+        <div className="camp-next done" role="status">
+          <span className="camp-next-text"><strong>All six districts are safe!</strong><span className="small">Replay any district to earn more stars ({stars} / 18).</span></span>
+        </div>
+      )}
+
+      <div role="tablist" aria-label="Districts, in order" className="camp-track">
         {REGION_ORDER.map((id, i) => {
           const o = isOpen(progress, id), r = progress.regions[id];
+          const state = !o ? "locked" : r?.stars ? "done" : "open";
           return (
-            <button key={id} role="tab" aria-selected={sel === id} className={`tab district-tab ${sel === id ? "on" : ""}`} style={{ borderColor: DISTRICT_ART[id].color }} onClick={() => pick(id)}>
-              {i + 1}. {REGION_TEXT[id].name} <span className="muted small">{o ? (r ? `${"★".repeat(r.stars)}` : "new") : "locked"}</span>
+            <button key={id} role="tab" aria-selected={sel === id} className={`camp-step ${state} ${sel === id ? "on" : ""}`} style={tint(DISTRICT_ART[id].color)} onClick={() => pick(id)}>
+              <span className="camp-step-n" aria-hidden="true">{!o ? <Icon name="lock" /> : i + 1}</span>
+              <span className="camp-step-body">
+                <span className="camp-step-name">{REGION_TEXT[id].name}</span>
+                <span className="camp-step-state">{state === "locked" ? "Locked" : state === "done" ? <Stars n={r!.stars} /> : id === next ? "Next" : "Open"}</span>
+              </span>
             </button>
           );
         })}
       </div>
-      <div className="map-layout">
+
+      <div className="map-layout camp-layout">
         <div className="map-art" role="group" aria-label="Map of Quantum City. Use Tab to move between districts and Enter to select.">
           <svg viewBox="0 0 1200 680" role="presentation">
             <MapSea />
@@ -57,28 +82,60 @@ export function MapScreen() {
             })}
           </svg>
         </div>
-        <aside aria-label={`${t.name} mission`}>
-          <div className="briefing district-head">
-            <div className="bg"><DistrictScene id={sel} /></div><div className="shade" />
-            <div className="content" style={{ display: "block" }}>
-              <h3 style={{ margin: 0, color: "var(--ink)", borderBottom: `4px solid ${art.color}`, display: "inline-block" }}>{t.name}</h3>
-              <p className="small"><strong>{t.chapter}</strong></p>
-              <p className="small">{t.story}</p>
+
+        <aside className="camp-card" aria-label={`${t.name} mission`} style={tint(art.color)}>
+          <div className="camp-card-head">
+            <div className="bg" aria-hidden="true"><DistrictScene id={sel} /></div>
+            <div className="shade" aria-hidden="true" />
+            <div className="camp-card-title">
+              <span className="camp-card-n">District {REGION_ORDER.indexOf(sel) + 1} of 6</span>
+              <h3>{t.name}</h3>
+              <p className="small">{t.chapter.replace(/^Chapter \d+ · /, "")}</p>
             </div>
           </div>
-          <section className="region-card" aria-label="Mission">
-            <div className="row region-speaker"><Portrait who={t.speaker} className="portrait" /><div><strong>{CAST[t.speaker].name}</strong><br /><span className="muted small">{CAST[t.speaker].title}</span></div></div>
-            <p><span className="chip hot">New</span> {t.newIdea}</p>
-            <p className="muted small">{t.real}</p>
-            <ul className="region-facts small">
-              <li>{rules.waves.length} waves · {rules.checkpointsPerWave} checks per wave · code size {rules.sizes.join(" / ")}</li>
-              {rules.shop.length > 0 && <li>Shop: {rules.shop.length} tools · start with {rules.credits} credits</li>}
+
+          <div className="camp-card-body">
+            <div className="camp-speaker">
+              <Portrait who={t.speaker} className="portrait camp-portrait" />
+              <div className="camp-speech">
+                <span className="camp-who">{CAST[t.speaker].name}</span>
+                <p>{t.story}</p>
+              </div>
+            </div>
+
+            <div className="camp-idea">
+              <span className="chip hot">New idea</span>
+              <p>{t.newIdea}</p>
+            </div>
+
+            {tools.length > 0 && (
+              <div className="camp-tools">
+                <span className="camp-label">{tools.length > 1 ? "New tools" : "New tool"}</span>
+                <ul>
+                  {tools.map((it) => (
+                    <li key={it}><span className="camp-ico" aria-hidden="true">{ITEM_TEXT[it].icon}</span><span className="camp-tool-text"><strong>{ITEM_TEXT[it].name}</strong><span className="muted small">{ITEM_TEXT[it].what}</span></span></li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <ul className="camp-facts" aria-label="Mission facts">
+              <li>{rules.waves.length} waves</li>
+              <li>Code size {rules.sizes.join(" / ")}</li>
+              <li>{rules.shields} hearts</li>
+              {rules.shop.length > 0 && <li>{rules.credits} credits</li>}
             </ul>
-            {rec && <p className="small">Best: <Stars n={rec.stars} /> · {rec.best} points</p>}
+
+            <details className="camp-real">
+              <summary>Is this real?</summary>
+              <p className="small">{t.real}</p>
+            </details>
+
+            {rec && <p className="small camp-best">Your best: <Stars n={rec.stars} /> · {rec.best} points</p>}
             {open
-              ? <button className="primary" onClick={start}><Icon name="play" /> {rec ? "Play again" : "Start mission"}</button>
-              : <p className="muted small"><Icon name="lock" label="locked" /> Finish {REGION_TEXT[prev].name} to open this district.</p>}
-          </section>
+              ? <button className="primary camp-start" onClick={() => play(sel)}><Icon name="play" /> {rec ? "Play again" : "Start mission"}</button>
+              : <p className="camp-locked small"><Icon name="lock" label="locked" /><span>Finish {REGION_TEXT[prev].name} to open this district.</span></p>}
+          </div>
         </aside>
       </div>
     </div>
