@@ -4,7 +4,7 @@ subtitle: "QuantumGrad Qiskit Fall Fest 2026 · Beyond track · McGill Universit
 ---
 
 **Repository:** <https://github.com/emreq3/quantumgrad> (public) · **Playable build, notebook and release archive:** see `SUBMIT_THIS.md` and the README.
-**AI assistance:** substantial and disclosed in §11 and in the README.
+**AI assistance:** substantial and disclosed in §11 and in the README. **New real-time mode:** Syndrome Defense, see §12.
 
 ## 1. Abstract
 
@@ -97,6 +97,28 @@ Noise is synthetic; campaign outcomes are precomputed; the manual decoder is a s
 ## 11. AI assistance
 
 An AI coding assistant wrote the code, tests, scripts, documentation and procedural artwork and audio of this repository, working inside the repository under the project owner's Git identity. The competition asks teams to disclose AI assistance and says that work substantially one's own is rewarded; the team's own contribution and the review of every claim are described in the README and must be confirmed by the team. No image- or audio-generation model was used. Results were produced by running the engine, not typed in.
+
+## 12. Syndrome Defense (real-time mode)
+
+**Problem.** In real error correction nobody sees the errors, only the syndrome (the stabilizer checks that fire). Syndrome Defense turns reading that pattern into an arcade game on a rotated surface code (d = 3, 5, 7): bit flips (blue) and, from wave 4, phase flips (pink) hit hidden data qubits; the player clicks qubits to put the lights out; every 6 rounds a checkpoint judges the data and a failure (an error chain from edge to edge) costs a heart.
+
+**Quantum approach.** Our own Union-Find decoder (Delfosse and Nickerson 2021, `frontend/src/defense/code.ts`) runs live in the browser at each checkpoint, animated with step-through controls. "You vs the computer" replays the same errors with Union-Find fixing the lights every round, so both sides have the same information. The code-size chooser shows the chance to lose a heart if nobody fixes anything until the check.
+
+**Qiskit usage.** `scripts/defense_qiskit_validation.py` builds syndrome-extraction circuits, simulates them with Qiskit Aer (stabilizer method, Qiskit 2.6.2, Aer 0.18.4) and decodes every shot with a Python port of the game's decoder: 10 000 shots per point, 330 000 shots, fixed seeds, **0 syndrome mismatches**; the TypeScript decoder agrees statistically at all 5 cross-checked points. The measured rates drive the chooser and the end-of-game chart.
+
+**Results** (logical failure per decoding round, bit flips, `results/defense/uf_qiskit_sweep.json`):
+
+| p | d = 3 | d = 5 | d = 7 |
+|---|---|---|---|
+| 0.02 | 0.86 % | 0.24 % | 0.11 % |
+| 0.08 | 10.19 % | 8.71 % | 8.75 % |
+| 0.11 | 16.56 % | 16.43 % | 19.19 % |
+
+**Insight.** d = 7 stops beating d = 3 between p = 0.08 and 0.11, consistent with the published Union-Find code-capacity threshold of about 9.9 % (a finite-size crossing, not a threshold estimate). Fixing the lights every round splits the errors over 6 rounds (about p/6 each) and stays below threshold: measuring often is what makes error correction work.
+
+**Limitations.** Code-capacity noise only (perfect measurements, no measurement errors, no circuit-level noise); our Union-Find merges both boundaries into one node; synthetic noise, no hardware; no human playtest yet. An independent review by a second AI (Gemini) found documentation errors that we fixed. Claude Code wrote the code under a team member's direction (see section 11).
+
+**Run it.** Menu, then *Syndrome Defense* (`cd frontend && npm run build && npx vite preview`); `?wave=5` starts above threshold, `?demoSummary=1` shows the end screen. Slides: `submission/presentation/Syndrome_Defense.pptx` (`python scripts/build_defense_presentation.py`), demo video: `submission/demo/Syndrome_Defense_demo.mp4`.
 
 ## References
 
