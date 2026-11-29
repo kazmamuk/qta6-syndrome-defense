@@ -162,10 +162,10 @@ describe("campaign polish", () => {
     fireEvent.click(screen.getByRole("button", { name: /Play again/ }));
     fireEvent.click(await screen.findByRole("button", { name: /d = 3/ }, { timeout: 10000 }));
     const inv = screen.getByRole("group", { name: /Your tools/ });
-    expect(within(inv).getByRole("button", { name: /^1 S+ Sentinel/ })).toBeTruthy();
+    expect(within(inv).getByRole("button", { name: /^1 \S+ Sentinel/ })).toBeTruthy();
     act(() => { fireEvent.keyDown(window, { key: "1" }); });
     expect(screen.getByText(/Click a qubit to place the sentinel/)).toBeTruthy();
-    expect(within(inv).getByRole("button", { name: /^1 S+ Sentinel/ }).getAttribute("aria-pressed")).toBe("true");
+    expect(within(inv).getByRole("button", { name: /^1 \S+ Sentinel/ }).getAttribute("aria-pressed")).toBe("true");
     act(() => { fireEvent.keyDown(window, { key: "Escape" }); });
     expect(screen.queryByText(/Click a qubit to place the sentinel/)).toBeNull();
     // some tools need one round of play first: wait for the clock to tick once
