@@ -11,4 +11,4 @@ The package for the QuantumGrad Qiskit Fall Fest 2026 entry (Beyond track): **Sy
 | [`demo/Syndrome_Defense_demo.mp4`](demo) | screen recording of the running game |
 | [`release_defense/QTA6-v1.0-static.zip`](release_defense) | the playable game, no install (to be rebuilt from the final source) and its SHA-256 |
 
-Earlier prototype (29-mission campaign, not part of this submission): `release/`, `demo/QTA6_demo.mp4`, `presentation/QTA6_presentation.*`, `project_writeup.pdf`, `project_writeup.tex`, `release_manifest.json`, `screenshots/`, `figures/`.
+Earlier prototype (29-mission campaign, not part of this submission): `release/`, `demo/QTA6_demo.mp4`, `presentation/QTA6_presentation.*`, `release_manifest.json`, `screenshots/`, `figures/`. (`project_writeup.pdf` is now the PDF of the current write-up.)
