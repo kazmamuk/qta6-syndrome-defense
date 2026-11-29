@@ -392,3 +392,6 @@ kbd { font-family:var(--font-mono); font-size:.8em; border:1px solid var(--line-
 .menu-list .def-menu { border-color:var(--pink-deep); }
 @media (prefers-reduced-motion: reduce) { .def-plaq.on path, .def-q.hit .dot, .def-q.fix .fix-ring { animation:none; } }
 html[data-motion="reduced"] .def-plaq.on path, html[data-motion="reduced"] .def-q.hit .dot, html[data-motion="reduced"] .def-q.fix .fix-ring { animation:none; }
+
+/* Syndrome Defense call-to-action on the Quantum Core district card */
+.def-cta { margin: 10px 0; }
