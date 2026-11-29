@@ -4,7 +4,7 @@
 const path = require("path");
 const fs = require("fs");
 const { chromium } = require("playwright");
-const { baseUrl, UNLOCKED_CAMPAIGN, addStorage, gotoApp } = require("./common.cjs");
+const { baseUrl, UNSEEN_CAMPAIGN: UNLOCKED_CAMPAIGN, addStorage, gotoApp } = require("./common.cjs");
 const NAMES = ["Quantum Academy", "Neon Labs", "Sunset Bay", "Quantum Core", "Circuit Harbor", "Nexus Central"];
 async function startRegion(page, i) {
   await page.getByRole("button", { name: /^(Play|Continue) campaign/ }).click();
@@ -50,9 +50,9 @@ async function demoStep(page, n) {
   p = await fresh();
   await startRegion(p, 5); // Nexus Central
   await p.getByRole("button", { name: /Got it/ }).click();
-  await p.getByRole("button", { name: /^Buy Decoupling shield/ }).click();
+  await p.locator(".def-shop").getByRole("button", { name: /Decoupling shield/ }).click();
   await shot(p.locator(".def-side"), "04_shop.png");
-  await p.getByRole("button", { name: /^Size 5:/ }).click();
+  await p.getByRole("button", { name: /d = 5 /, exact: false }).click();
   await p.waitForTimeout(6500);
   await shot(p.locator(".def-layout"), "08_play.png");
   await p.close();

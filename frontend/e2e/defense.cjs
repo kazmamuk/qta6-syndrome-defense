@@ -33,7 +33,11 @@ function layoutProbe() {
     if (!isText) continue;
     // for elements with own text, measure the text itself (range) so a wide wrapper cannot hide a spill
     let r = rect(el);
-    if (ownText(el) && !el.matches("button, select")) { const rg = document.createRange(); rg.selectNodeContents(el); const rr = rg.getBoundingClientRect(); if (rr.width && rr.height) r = rr; }
+    // only the element's OWN text nodes (a visually hidden .sr-only child must not count as visible text)
+    if (ownText(el) && !el.matches("button, select")) {
+      const rs = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => { const rg = document.createRange(); rg.selectNodeContents(n); return rg.getBoundingClientRect(); }).filter((x) => x.width && x.height);
+      if (rs.length) r = { left: Math.min(...rs.map((x) => x.left)), right: Math.max(...rs.map((x) => x.right)), top: Math.min(...rs.map((x) => x.top)), bottom: Math.max(...rs.map((x) => x.bottom)) };
+    }
     let anc = el.parentElement; while (anc && anc !== document.body && !boxed(anc)) anc = anc.parentElement;
     if (el.matches("button, .mv, .ml, label, select") && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline")
       out.push({ kind: "h-overflow", sel: sel(el), text: el.textContent.trim().slice(0, 50), sw: el.scrollWidth, cw: el.clientWidth });

@@ -1,6 +1,6 @@
 {
  "browser": "chromium",
- "version": "158.0.8127.36",
+ "version": "153.0.8010.12",
  "checks": {
   "starts at once (no click wall)": true,
   "the studio screen shows the logo and no button, menu or card": true,
@@ -10,7 +10,8 @@
   "the poster's drawing contains no SVG text (all formulas are typeset)": true,
   "studio screen, then four posters in order: Bohr, Feynman, Bell, Shor": true,
   "the studio screen lasts 5 s plus the engine's first paint (4.6-9 s)": true,
-  "posters 1-3 last one bar each (2.3-3.2 s at 90 BPM)": true,
+  "posters 1-3 last one bar each, within the paint latency of a slow runner (1.8-3.8 s)": true,
+  "any two neighbouring posters together last two bars (4.4-6.3 s)": true,
   "posters 2-4 take three bars from the screen's point of view (7.5-9.5 s)": true,
   "the whole sequence ends by itself (14.5-22 s)": true,
   "the loading percentage only ever goes up, from the first poster to 100 %": true,
@@ -35,12 +36,12 @@
    "shor"
   ],
   "scene_seconds": [
-   5.06,
+   5.02,
    2.68,
    2.66,
    2.67
   ],
-  "total_seconds": 16.03,
+  "total_seconds": 15.99,
   "progress_values": [
    0,
    1,
@@ -145,8 +146,8 @@
    100
   ],
   "three_bars_seconds": 8.29,
-  "skip_ms": 36,
-  "reduced_total_seconds": 7.75
+  "skip_ms": 29,
+  "reduced_total_seconds": 7.79
  },
  "issues": [],
  "ok": true

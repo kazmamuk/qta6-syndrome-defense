@@ -49,13 +49,13 @@ const UNLOCKED = JSON.stringify({ regions: { academy: { stars: 3, best: 900 }, n
   await hold(2500);
 
   // ── Quick Demo ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  await page.getByRole("button", { name: /^(← )?Menu/ }).first().click().catch(() => {});
+  await page.getByRole("button", { name: /^(← )?Menu/ }).first().click({ timeout: 3000 }).catch(() => {});
   await page.goto(base);
   await page.waitForSelector("nav[aria-label='Main menu']");
   await page.getByRole("button", { name: /^Quick Demo/ }).click();
   await cap("Errors are hidden. A tile lights when an odd number of its qubits are broken. Fix the qubit two lit tiles share");
   await hold(3500);
-  await page.getByRole("button", { name: /^Qubit row 2, column 2\b/ }).first().click().catch(() => {});
+  await page.getByRole("button", { name: /^Qubit row 2, column 2\b/ }).first().click({ timeout: 3000 }).catch(() => {});
   await hold(2500);
   await next();
   await cap("A chain of errors lights only its two ends");
@@ -72,7 +72,7 @@ const UNLOCKED = JSON.stringify({ regions: { academy: { stars: 3, best: 900 }, n
   await hold(3000);
   await next();
   await cap("Correction: our Union-Find decoder grows clusters from the lights and fixes a path inside each one");
-  for (let k = 0; k < 4; k++) { await page.getByRole("button", { name: "Next growth step" }).click().catch(() => {}); await hold(1100); }
+  for (let k = 0; k < 4; k++) { await page.getByRole("button", { name: "Next growth step" }).click({ timeout: 3000 }).catch(() => {}); await hold(1100); }
   await hold(1500);
   await next();
   await cap("The threshold, from Qiskit Aer: at low noise a bigger code is safer; at high noise a bigger code fails MORE");
@@ -102,11 +102,11 @@ const UNLOCKED = JSON.stringify({ regions: { academy: { stars: 3, best: 900 }, n
   await scrollTop();
   await cap("Before each wave: choose the code size and buy tools with the credits you earn");
   await hold(2500);
-  await page.getByRole("button", { name: /^Buy Decoupling shield/ }).click().catch(() => {});
+  await page.locator(".def-shop").getByRole("button", { name: /Decoupling shield/ }).click({ timeout: 3000 }).catch(() => {});
   await hold(2000);
-  await page.getByRole("button", { name: /^Size 3:/ }).click();
+  await page.getByRole("button", { name: /d = 3 /, exact: false }).click();
   await scrollTop();
-  await cap("Now the clock runs. Lit tiles appear; fix the qubits. (The script peeks at the hidden errors to choose its clicks)");
+  await cap("Now the clock runs: every round new hidden errors may hit the qubits");
   const reveal = page.getByRole("checkbox", { name: /Show errors/ });
   const fixErrors = async () => {
     if (!(await reveal.count())) return;
@@ -117,14 +117,16 @@ const UNLOCKED = JSON.stringify({ regions: { academy: { stars: 3, best: 900 }, n
     for (let i = 0; i < labels.length; i++) {
       for (const t of errTypes[i]) {
         await page.keyboard.press(t === "Z" ? "z" : "x");
-        await page.locator(`g.def-q[aria-label="${labels[i]}"]`).click().catch(() => {});
+        await page.locator(`g.def-q[aria-label="${labels[i]}"]`).click({ timeout: 3000 }).catch(() => {});
       }
     }
   };
-  for (let k = 0; k < 4; k++) { await hold(2600); await fixErrors(); }
+  await hold(2400);
   await cap("Tools: keys 1, 2, 3. The decoupling shield halves phase flips (pink) for six rounds");
-  await page.getByRole("group", { name: /Your tools/ }).getByRole("button", { name: /shield/i }).click().catch(() => {});
-  for (let k = 0; k < 3; k++) { await hold(2600); await fixErrors(); }
+  await page.getByRole("group", { name: /Your tools/ }).getByRole("button", { name: /shield/i }).click({ timeout: 3000 }).catch(() => {});
+  await hold(1500);
+  await cap("Fix the qubits as lights appear. (The script peeks at the hidden errors to choose its clicks)");
+  for (let k = 0; k < 4; k++) { await hold(2200); await fixErrors(); }
   await cap("Checkpoint: Union-Find cleans up what is left and checks the logical qubit. You see how you did against the computer");
   await page.locator(".def-verdict").waitFor({ timeout: 30000 }).catch(() => {});
   await hold(9000);
