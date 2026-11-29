@@ -96,10 +96,10 @@ def notes(s, t):
 
 
 # ---- crops of real screenshots (only cropped, never edited) ---------------------------------------------------------------
-board_uf = crop(SHOTS / "04_union_find_checkpoint.png", (80, 175, 745, 900), "board_uf.png")
-board_reveal = crop(SHOTS / "03_practice_reveal.png", (80, 175, 745, 840), "board_reveal.png")
+board_uf = crop(SHOTS / "04_union_find_checkpoint.png", (0, 0, 658, 768), "board_uf.png")
+board_reveal = crop(SHOTS / "03_practice_reveal.png", (84, 157, 741, 813), "board_reveal.png")
 tut = crop(SHOTS / "10_tutorial_step1.png", (80, 155, 745, 820), "tutorial.png")
-chooser = crop(SHOTS / "05_above_threshold.png", (757, 185, 1285, 645), "chooser.png")
+chooser = crop(SHOTS / "05_above_threshold.png", (757, 168, 1285, 782), "chooser.png")
 chart = crop(SHOTS / "20_threshold_chart.png", (95, 325, 1250, 960), "chart.png")
 fig = ROOT / "results/figures/defense_uf_threshold.png"
 
@@ -119,7 +119,7 @@ text(s, ["You cannot look at a qubit without breaking it.",
          "A chain of errors lights only its two ends. A chain from edge to edge lights nothing and ruins the data."],
      0.6, 1.65, 6.3, 5.0, 24, bullets=True, space=14)
 picture(s, board_reveal, 7.2, 1.55, 5.6, 4.9)
-caption(s, "Practice mode reveals the hidden errors (the X marks). In the real game you only see the lights.", 7.2, 6.45, 5.6)
+caption(s, "Practice mode shows the hidden errors in red. In the real game you only see the lit tiles.", 7.2, 6.45, 5.6)
 notes(s, "Real quantum error correction has a hard rule: you can't look at the data qubits. All you get is a pattern of lit checks, called the syndrome. Here, practice mode shows the hidden errors, the little X marks, but a normal player only sees the lit tiles. The game is: work out where the errors are from the lights.")
 
 # ---- 3 how you play ---------------------------------------------------------------------------------------------------------
@@ -168,7 +168,7 @@ notes(s, "To check that our browser model is honest, we rebuilt it in Qiskit. Sy
 # ---- 6 insight --------------------------------------------------------------------------------------------------------------
 s = new_slide("The insight: a threshold, and why you measure often", 6)
 picture(s, chooser, 0.5, 1.6, 6.0, 4.7)
-caption(s, "Wave 4: at 8 % noise no code size beats an unprotected qubit.", 0.5, 6.35, 6.0)
+caption(s, "Wave 5 (9.5 % noise, blue and pink errors): if nobody fixes anything until the check, d = 7 is now the riskiest.", 0.5, 6.35, 6.0)
 text(s, ["Above about 8 to 11 % noise, d = 7 stops beating d = 3. This fits the known Union-Find threshold of about 9.9 %.",
          "If nobody fixes anything until the check, errors pile up and the code loses.",
          "Fixing the lights every round splits the same errors over 6 rounds (about p/6 each), which stays below threshold.",
