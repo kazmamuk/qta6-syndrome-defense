@@ -9,7 +9,7 @@ export const TC = {
   curve: (d: number) => `Size ${d}, if nobody fixes anything until the check (Qiskit Aer)`,
   you: "You (each dot = one wave)",
   alone: "Computer fixing every round, same errors",
-  note: "Few checks per wave, so the bars are wide. A dot on the bottom line means no heart was lost.",
+  note: "Each wave has only a few checks, so these numbers are rough. Bars show the 95 % range where a heart was lost. A dot on the bottom line means no heart was lost in that wave.",
   pinkNote: "Waves with pink errors are harder than the curves, which show blue errors only.",
   table: "Show the numbers",
   empty: "Play a few checks to see your dots here.",
@@ -70,11 +70,12 @@ export function ThresholdChart({ s, qk }: { s: DefenseState; qk: QiskitData | nu
         })}
         {rows.map(({ w, you, al, yr, ar }) => (
           <g key={w.wave}>
-            <line x1={X(w.p) + 5} x2={X(w.p) + 5} y1={Y(al.lo)} y2={Y(al.hi)} className="def-tc-bar alone" />
+            {/* 95 % bars only where something was lost: with 0 losses in ~3 checks the bar would span most of the chart and hide the curves */}
+            {w.aloneFailures > 0 && <line x1={X(w.p) + 5} x2={X(w.p) + 5} y1={Y(al.lo)} y2={Y(al.hi)} className="def-tc-bar alone" />}
             <rect x={X(w.p) + 1} y={Y(ar) - 4} width={8} height={8} className="def-tc-alone" />
-            <line x1={X(w.p) - 5} x2={X(w.p) - 5} y1={Y(you.lo)} y2={Y(you.hi)} className="def-tc-bar" />
+            {w.failures > 0 && <line x1={X(w.p) - 5} x2={X(w.p) - 5} y1={Y(you.lo)} y2={Y(you.hi)} className="def-tc-bar" />}
             <circle cx={X(w.p) - 5} cy={Y(yr)} r={5.5} className={`def-tc-you ${yr === 0 ? "zero" : ""}`} />
-            <text x={X(w.p) - 5} y={Y(you.hi) - 6} textAnchor="middle" className="def-tc-n">{w.wave + 1}</text>
+            <text x={X(w.p) - 5} y={(w.failures > 0 ? Y(you.hi) : Y(yr)) - 10} textAnchor="middle" className="def-tc-n">{w.wave + 1}</text>
           </g>
         ))}
       </svg></div>
