@@ -26,11 +26,12 @@ export const Sandbox = lazyScreen<{ onClose: () => void }>(() => import("./Sandb
 export const SettingsScreen = lazyScreen<{ onClose: () => void }>(() => import("./Settings").then((m) => m.SettingsScreen));
 export const Credits = lazyScreen<{ onClose: () => void }>(() => import("./Credits").then((m) => m.Credits));
 export const CircuitLab = lazyScreen<{ onClose: () => void }>(() => import("./CircuitLab").then((m) => m.CircuitLab));
+export const Defense = lazyScreen<{ onClose: () => void }>(() => import("./Defense").then((m) => m.Defense));
 
 export const loadMissionScreen = () => MissionScreen.preload();
 
 /** Fetch the mission-screen chunk first and then the overlay chunks (about 100 kB together, 30 kB gzipped). Resolves when all of them have loaded. */
-export const preloadScreens = (): Promise<void> => loadMissionScreen().then(() => Promise.all([Codex.preload(), SettingsScreen.preload(), Sandbox.preload(), Credits.preload(), CircuitLab.preload()])).then(() => undefined);
+export const preloadScreens = (): Promise<void> => loadMissionScreen().then(() => Promise.all([Codex.preload(), SettingsScreen.preload(), Sandbox.preload(), Credits.preload(), CircuitLab.preload(), Defense.preload()])).then(() => undefined);
 
 /** Warm the same chunks once the title screen is up and the browser is idle. */
 export function warmOverlays(): void {

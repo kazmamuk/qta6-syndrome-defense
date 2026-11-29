@@ -10,7 +10,7 @@ import { ResultScreen } from "./screens/ResultScreen";
 import { SettingsProvider, useSettings } from "./settings";
 import { GameProvider, useGame } from "./store";
 import { UiProvider, useUi } from "./ui";
-import { CircuitLab, Codex, Credits, MissionScreen, Sandbox, SettingsScreen } from "./screens/lazy";
+import { CircuitLab, Codex, Credits, Defense, MissionScreen, Sandbox, SettingsScreen } from "./screens/lazy";
 import { useEffect, useState } from "react";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 
@@ -34,7 +34,7 @@ function Screen() {
 }
 
 const SCREEN_TITLE: Record<string, string> = { main_menu: "Main menu", district_selection: "City map", mission_briefing: "Mission briefing", strategy_configuration: "Mission workspace", resource_allocation: "Mission workspace", experiment_execution: "Mission workspace", scientific_analysis: "Mission workspace", replay: "Mission workspace", mission_success: "Mission complete", mission_failure: "Mission result", campaign_complete: "Campaign complete" };
-const OVERLAY_TITLE: Record<string, string> = { codex: "Quantum Codex", sandbox: "Scientific sandbox", settings: "Settings", credits: "Credits", lab: "Circuit Lab" };
+const OVERLAY_TITLE: Record<string, string> = { codex: "Quantum Codex", sandbox: "Scientific sandbox", settings: "Settings", credits: "Credits", lab: "Circuit Lab", defense: "Syndrome Defense" };
 
 function Shell() {
   const { state, go, history, leaveMission } = useGame();
@@ -76,6 +76,7 @@ function Shell() {
         {overlay === "settings" && <SettingsScreen onClose={close} />}
         {overlay === "credits" && <Credits onClose={close} />}
         {overlay === "lab" && <CircuitLab onClose={close} />}
+        {overlay === "defense" && <Defense onClose={close} />}
       </main>
       <footer className="center muted small site-foot" inert={introActive}>
         Science fiction with real simulations: noise models are synthetic and campaign results are replayed from precomputed runs (live only in the Sandbox). <button className="link" onClick={() => open("credits")}>About and credits</button>

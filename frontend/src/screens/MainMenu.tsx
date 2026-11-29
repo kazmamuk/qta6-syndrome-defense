@@ -30,6 +30,7 @@ export function MainMenu() {
           {hasSave
             ? <button className="primary" onClick={toMap}><Icon name="play" /> Continue</button>
             : <button className="primary" onClick={toMap}><Icon name="play" /> Play</button>}
+          <button className="demo def-menu" onClick={() => { sfx("confirm"); open("defense"); }}><Icon name="chip" /> Syndrome Defense <small>NEW · real-time decoding vs Union-Find</small></button>
           <button className="demo" onClick={() => { sfx("confirm"); startDemo(); }}><Icon name="star" /> Quick Demo <small>6 missions, guided</small></button>
           {hasSave && <button onClick={() => setConfirmNew(true)}><Icon name="reset" /> New campaign</button>}
           <button onClick={() => open("lab")}><Icon name="chip" /> Circuit Lab <small>drag gates, see the qubits</small></button>
