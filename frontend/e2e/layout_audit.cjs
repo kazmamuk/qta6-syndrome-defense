@@ -17,7 +17,7 @@
 const fs = require("fs");
 const path = require("path");
 const browsers = require("./browsers.cjs");
-const { baseUrl, UNLOCKED_CAMPAIGN, REGIONS, addStorage, attachIssues, gotoApp, startRegion, dismissHelp } = require("./common.cjs");
+const { baseUrl, UNLOCKED_CAMPAIGN, UNSEEN_CAMPAIGN, REGIONS, addStorage, attachIssues, gotoApp, startRegion, dismissHelp } = require("./common.cjs");
 
 const OUT = path.resolve(__dirname, "../../results/e2e/layout");
 const arg = (n) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || "").split("=")[1];
@@ -146,7 +146,7 @@ screen("menu-fresh", async (p) => { await p.getByRole("button", { name: /^Play c
 screen("map-fresh", async (p) => { await p.getByRole("button", { name: /^Play campaign/ }).click(); await p.getByRole("tab").first().waitFor(); }, { campaign: false });
 screen("map", async (p) => { await p.getByRole("button", { name: /^Continue campaign/ }).click(); await p.getByRole("tab").first().waitFor(); });
 for (let i = 0; i < 6; i++) {
-  screen(`map-tab${i + 1}`, async (p) => { await p.getByRole("button", { name: /^Continue campaign/ }).click(); await p.getByRole("tab", { name: new RegExp(`^${i + 1}\\.`) }).click(); await p.waitForTimeout(250); });
+  screen(`map-tab${i + 1}`, async (p) => { await p.getByRole("button", { name: /^Continue campaign/ }).click(); await p.getByRole("tab").nth(i).click(); await p.waitForTimeout(250); });
   const id = REGIONS[i];
   screen(`${id}-setup`, async (p, audit) => {
     await startRegion(p, i); await p.waitForTimeout(300);
@@ -160,11 +160,60 @@ for (let i = 0; i < 6; i++) {
     if (await p.locator(".def-verdict").count()) await audit("verdict");
   });
 }
+
+for (const i of [0, 1, 2, 3, 4, 5]) {
+  screen(`${REGIONS[i]}-briefing`, async (p) => { await startRegion(p, i); await p.getByRole("heading", { name: "Mission briefing" }).waitFor(); await p.waitForTimeout(300); }, { campaign: "unseen" });
+}
+screen("shop-bought", async (p, audit) => {
+  await startRegion(p, 1); await dismissHelp(p); await chooser(p);
+  await audit("before");
+  const buy = p.locator("button[aria-label^='Buy']:enabled"); if (await buy.count()) { await buy.first().click(); await p.waitForTimeout(300); }
+});
+screen("sentinel-armed", async (p) => {
+  await startRegion(p, 1); await dismissHelp(p); await chooser(p); await p.locator(".def-card").first().click();
+  await p.waitForFunction(() => Number((document.querySelector("[role=progressbar]") || {}).getAttribute?.("aria-valuenow")) >= 1, null, { timeout: 15000 }).catch(() => {});
+  await p.mouse.click(2, 2); await p.keyboard.press("1"); await p.waitForTimeout(400);
+});
+screen("nexus-running", async (p, audit) => {
+  await startRegion(p, 5); await dismissHelp(p); await chooser(p); await p.locator(".def-card").first().click();
+  for (let t = 0; t < 4; t++) { await p.waitForTimeout(2500); await audit(`t${t + 1}`); }
+  await p.waitForTimeout(2500);
+});
+screen("campaign-result", async (p) => {
+  await startRegion(p, 0); await dismissHelp(p); await chooser(p);
+  await p.getByLabel(/Computer helps/).check().catch(() => {}); await p.locator(".def-side select").selectOption("fast").catch(() => {});
+  const t0 = Date.now();
+  while (Date.now() - t0 < 240000 && !(await p.locator(".def-result").count())) {
+    const c = p.locator(".def-verdict").getByRole("button", { name: /Continue/ });
+    if (await c.count()) await c.first().click().catch(() => {});
+    else if (await p.locator(".def-card").count()) { await p.locator(".def-card").first().click().catch(() => {}); await p.getByLabel(/Computer helps/).check().catch(() => {}); await p.locator(".def-side select").selectOption("fast").catch(() => {}); }
+    await p.waitForTimeout(300);
+  }
+  await p.locator(".def-result").waitFor({ timeout: 3000 }); await p.waitForTimeout(800);
+});
 screen("endless-help", async (p) => { await endless(p); await p.getByRole("button", { name: "Let's go" }).waitFor(); await p.waitForTimeout(300); });
 screen("endless-chooser", async (p) => { await endless(p); await dismissHelp(p); await chooser(p); await p.waitForTimeout(300); });
 screen("endless-running", async (p) => { await endless(p); await dismissHelp(p); await chooser(p); await p.locator(".def-card").first().click(); await waitRounds(p, 2); await p.waitForTimeout(200); });
 screen("endless-summary", async (p) => { await endless(p); await p.getByRole("button", { name: /Play again/ }).waitFor(); await p.waitForTimeout(500); }, { query: "?demoSummary=1" });
-screen("demo", async (p) => { await p.getByRole("button", { name: /^Quick Demo/ }).click(); await p.getByRole("heading", { name: "Quick Demo", level: 2 }).waitFor(); });
+const demoNext = async (p, n) => { for (let i = 0; i < n; i++) await p.getByRole("button", { name: "Next", exact: true }).click(); await p.waitForTimeout(250); };
+const demoStart = async (p) => { await p.getByRole("button", { name: /^Quick Demo/ }).click(); await p.getByRole("button", { name: "Next", exact: true }).waitFor(); };
+const click = async (p, name, times = 1) => { for (let i = 0; i < times; i++) await p.getByRole("button", { name }).first().click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(250); };
+for (let n = 1; n <= 9; n++) {
+  screen(`demo-step${n}`, async (p, audit) => {
+    await demoStart(p); await demoNext(p, n - 1);
+    if (n === 3) { await audit("a"); await click(p, "Hit the sentinel"); }
+    if (n === 4) { await audit("a"); await click(p, "Re-measure"); }
+    if (n === 5) { await audit("a"); await click(p, /^Grow/, 3); }
+    if (n === 2) { await audit("a"); await click(p, "Add an error", 3); }
+    if (n === 7) {
+      const tabs = p.getByRole("group", { name: "Event" }).getByRole("button"); const k = await tabs.count();
+      for (let i = 0; i < k; i++) {
+        await tabs.nth(i).click(); await p.waitForTimeout(250); await audit(`tab${i + 1}`);
+        const act = p.getByRole("button", { name: /^(Let it land|Calibrate|Reset the qubit)$/ }); if (await act.count()) { await act.first().click(); await p.waitForTimeout(300); await audit(`tab${i + 1}-used`); }
+      }
+    }
+  });
+}
 screen("codex-concepts", async (p) => { await p.getByRole("button", { name: "Quantum Codex", exact: true }).click(); await p.getByRole("tab", { name: "Concepts" }).waitFor(); await openAll(p); });
 screen("codex-research", async (p) => { await p.getByRole("button", { name: "Quantum Codex", exact: true }).click(); await p.getByRole("tab", { name: /^Research/ }).click(); await openAll(p); });
 screen("codex-cast", async (p) => { await p.getByRole("button", { name: "Quantum Codex", exact: true }).click(); await p.getByRole("tab", { name: "Cast" }).click(); await openAll(p); });
@@ -205,7 +254,7 @@ async function selftest() {
       const ctx = await browser.newContext({ viewport: { width: w, height: HEIGHT(w) }, hasTouch: w <= 768 });
       const page = await ctx.newPage();
       const issues = []; attachIssues(page, issues);
-      await addStorage(page, { campaign: s.campaign === false ? null : UNLOCKED_CAMPAIGN, settings: s.settings || {} });
+      await addStorage(page, { campaign: s.campaign === false ? null : s.campaign === "unseen" ? UNSEEN_CAMPAIGN : UNLOCKED_CAMPAIGN, settings: s.settings || {} });
       const audit = async (state) => {
         const name = state ? `${s.name}-${state}` : s.name;
         const problems = await page.evaluate(probe);

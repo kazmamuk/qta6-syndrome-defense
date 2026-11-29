@@ -87,7 +87,7 @@ async function layoutRun(browser, vp, name) {
   try {
     await page.waitForSelector(".def-card"); await page.waitForTimeout(400);
     await audit(page, "chooser", name);
-    await page.getByRole("button", { name: /^Size 3:/ }).click();
+    await page.getByRole("button", { name: /d = 3/ }).click();
     await page.locator(".def-side select").selectOption("fast");
     await page.waitForTimeout(300);
     await audit(page, "running", name);
@@ -97,7 +97,7 @@ async function layoutRun(browser, vp, name) {
     let sawVerdict = false, summary = false;
     for (let round = 0; round < 20 && !summary; round++) {
       // random noise can break the planted chain, so a check may pass; after 3 passed checks the wave ends and the size chooser opens again
-      if (await page.getByRole("button", { name: /^Size 3:/ }).count()) { await page.getByRole("button", { name: /^Size 3:/ }).click(); await page.waitForTimeout(150); }
+      if (await page.getByRole("button", { name: /d = 3/ }).count()) { await page.getByRole("button", { name: /d = 3/ }).click(); await page.waitForTimeout(150); }
       if (!(await page.locator(".def-verdict").count())) for (const q of [1, 4, 7]) await page.locator("g.def-q").nth(q).click({ force: true }).catch(() => {});
       await Promise.race([page.locator(".def-verdict").getByRole("button", { name: /Continue/ }).waitFor({ timeout: 30000 }), page.getByRole("button", { name: /Play again/ }).waitFor({ timeout: 30000 })]).catch(() => {});
       if (await page.getByRole("button", { name: /Play again/ }).count()) { summary = true; break; }
@@ -116,7 +116,7 @@ async function layoutRun(browser, vp, name) {
 async function gameplay(browser) {
   const { ctx, page } = await start(browser, { width: 1366, height: 900 }, base);
   try {
-    await page.getByRole("button", { name: /^Size 3:/ }).click();
+    await page.getByRole("button", { name: /d = 3/ }).click();
     await page.waitForSelector(".def-lattice");
     const t0 = await ticks(page); await page.waitForTimeout(3500); const t1 = await ticks(page);
     record("clock advances", t1 > t0, { t0, t1 });
@@ -159,7 +159,7 @@ async function gameplay(browser) {
   await ctx.close();
   const w = await start(browser, { width: 1366, height: 900 }, base + "?wave=4");
   try {
-    await w.page.getByRole("button", { name: /^Size 3:/ }).click();
+    await w.page.getByRole("button", { name: /d = 3/ }).click();
     record("?wave=4 shows fix-type radios", (await w.page.getByRole("radio").count()) === 2 && (await w.page.getByRole("radio", { name: /Fix blue \(X\)/ }).count()) === 1);
     await w.page.mouse.click(5, 5); await w.page.keyboard.press("z");
     record("key Z selects Fix pink (Z)", (await w.page.getByRole("radio", { name: /Fix pink \(Z\)/ }).getAttribute("aria-checked")) === "true");

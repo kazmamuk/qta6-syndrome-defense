@@ -60,11 +60,11 @@ export function DistanceChooser({ s, onStart, onLevel, qk }: { s: DefenseState; 
       <p className="muted small">{T.chooser.riskHead}</p>
       <div className="def-cards">
         {rows.map((r) => (
-          <button key={r.d} className={`def-card ${r.d === s.d ? "on" : ""}`} onClick={() => onStart(r.d)} aria-label={`Size ${r.d}: ${r.d * r.d} qubits, ${pct(r.risk, 1)} chance to lose a heart`}>
+          <button key={r.d} className={`def-card ${r.d === s.d ? "on" : ""}`} onClick={() => onStart(r.d)}>
             {r === best && <span className="def-tag">{T.chooser.best}</span>}
             <span className="def-card-d">d = {r.d}</span>
             <span className="small">{T.chooser.qubits(r.d * r.d)}</span>
-            <span className="def-card-risk">{pct(r.risk, 1)}</span>
+            <span className="def-card-risk">{pct(r.risk, 1)}<span className="sr-only"> chance to lose a heart</span></span>
             <span className="muted def-card-src">{r.src}</span>
           </button>
         ))}
