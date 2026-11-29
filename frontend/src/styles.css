@@ -78,7 +78,7 @@ main#main > * { animation:screenIn .3s ease-out both; }
 .accent-purple { border-color:var(--violet); } .accent-orange { border-color:var(--orange); } .accent-success { border-color:var(--success); } .accent-failure { border-color:var(--failure); } .accent-warning { border-color:var(--warning); }
 .metrics { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; margin:8px 0; }
 .metric { background:var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:8px 10px; }
-.metric .mv { font-family:var(--font-mono); font-size:1.25rem; color:var(--cyan-ink); } .metric .ml { font-size:.76rem; color:var(--muted); line-height:1.25; }
+.metric .mv { font-family:var(--font-mono); font-size:1.25rem; color:var(--cyan-ink); } .metric .ml { font-size:.76rem; color:var(--muted); line-height:1.25; position:static; white-space:normal; text-shadow:none; -webkit-text-stroke:0; overflow-wrap:anywhere; } /* resets the opening-poster .ml rule (line ~157), which leaked position:absolute into every metric label */
 .metric.warn .mv { color:var(--warning-ink); } .metric.bad .mv { color:var(--failure-ink); } .metric.good .mv { color:var(--success-ink); }
 .tbl { width:100%; border-collapse:collapse; font-size:.88rem; } .tbl th,.tbl td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); } .tbl th { color:var(--violet-ink); font-weight:600; }
 .tbl-wrap { overflow-x:auto; }
@@ -370,25 +370,31 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 .def-q:focus-visible .hit-area { stroke:var(--cyan); stroke-width:3; }
 .def-q.hit .dot { animation:defHit .5s ease-out; }
 @keyframes defHit { 0% { fill:#fff7; stroke:var(--warning); stroke-width:7; } 100% { } }
-.def-err { font-family:var(--font-mono); font-weight:800; font-size:13px; pointer-events:none; } .def-err.ex { fill:var(--cyan-ink); } .def-err.ez { fill:var(--pink-ink); }
-.def-grow { stroke-linecap:round; pointer-events:none; } .def-grow.gx { stroke:var(--violet-deep); } .def-grow.gz { stroke:var(--orange-ink); }
-.def-grow.half { stroke-width:5; stroke-dasharray:6 6; opacity:.75; } .def-grow.full { stroke-width:8; opacity:.85; }
-.def-q.fix .fix-ring { fill:none; stroke:var(--success); stroke-width:4; animation:defPulse .6s ease-in-out infinite alternate; }
+.def-err { font-family:var(--font-display); font-weight:900; fill:#fff; pointer-events:none; }
+.def-q.err .dot { fill:#E00030; stroke:#8C001C; stroke-width:4; filter:drop-shadow(0 0 5px #ff2a4d); } /* hidden errors, when shown, are a strong red */
+.def-grow-layer { pointer-events:none; } .def-grow { stroke-linecap:round; } .def-grow.gx { stroke:var(--violet-deep); } .def-grow.gz { stroke:var(--orange-ink); }
+.def-grow.half { stroke-width:6; opacity:.55; } .def-grow.full { stroke-width:8; opacity:.8; }
+.fix-ring { fill:none; stroke:var(--success); stroke-width:5; animation:defPulse .6s ease-in-out infinite alternate; }
 .def-verdict { position:static; margin:8px 4px 4px; background:#ffffffee; border:2px solid var(--line-2); border-radius:12px; padding:10px 14px; box-shadow:var(--shadow); animation:fadein .2s; }
 .def-verdict.good { border-color:var(--success); } .def-verdict.bad { border-color:var(--failure); }
 .def-verdict-title { font-family:var(--font-head); font-size:1.3rem; font-weight:700; margin:0; }
 .def-verdict.good .def-verdict-title { color:var(--success-ink); } .def-verdict.bad .def-verdict-title { color:var(--failure-ink); }
 .def-ticks { display:flex; gap:6px; margin:10px 0; } .def-ticks i { flex:1; height:10px; border-radius:6px; background:var(--track); } .def-ticks i.on { background:var(--grad); }
 .def-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:10px 0; }
-.def-card { display:flex; flex-direction:column; align-items:center; gap:2px; padding:12px 8px; border-radius:12px; border:2px solid var(--line); background:var(--panel-2); position:relative; }
+.def-card { display:flex; flex-direction:column; align-items:center; gap:4px; padding:16px 8px 12px; border-radius:12px; border:2px solid var(--line); background:var(--panel-2); position:relative; min-width:0; text-align:center; }
+.def-card-risk { font-family:var(--font-mono); font-size:1.15rem; font-weight:700; color:var(--ink); } .def-card-src { font-size:.72rem; line-height:1.25; overflow-wrap:anywhere; }
 .def-card:hover, .def-card:focus-visible { border-color:var(--violet-deep); }
 .def-card-d { font-family:var(--font-display); font-size:1.2rem; color:var(--violet-ink); }
-.def-tag { position:absolute; top:-10px; background:var(--success); color:#fff; font-size:.7rem; padding:1px 8px; border-radius:10px; font-weight:700; }
+.def-tag { position:absolute; top:-11px; left:50%; transform:translateX(-50%); white-space:nowrap; background:var(--success-ink); color:#fff; font-size:.72rem; line-height:1.4; padding:1px 10px; border-radius:10px; font-weight:700; }
 .def-alert { background:var(--peach); border-left:4px solid var(--orange); padding:6px 10px; border-radius:8px; }
 .def-help ol { padding-left:1.2em; } .def-help li { margin:.3em 0; }
 .def-vs h4 { margin-top:.2em; }
 .def-tool-X.on { border-color:var(--cyan-deep); } .def-tool-Z.on { border-color:var(--pink-deep); }
 kbd { font-family:var(--font-mono); font-size:.8em; border:1px solid var(--line-2); border-bottom-width:2px; border-radius:4px; padding:0 4px; background:var(--panel-2); }
 .menu-list .def-menu { border-color:var(--pink-deep); }
-@media (prefers-reduced-motion: reduce) { .def-plaq.on path, .def-q.hit .dot, .def-q.fix .fix-ring { animation:none; } }
-html[data-motion="reduced"] .def-plaq.on path, html[data-motion="reduced"] .def-q.hit .dot, html[data-motion="reduced"] .def-q.fix .fix-ring { animation:none; }
+.def-head h2 { margin:0; } .def-ticks-label { margin:-4px 0 8px; }
+.def-checks { display:flex; flex-direction:column; gap:4px; margin-top:4px; }
+.def-check { display:flex; align-items:center; gap:10px; min-height:40px; line-height:1.3; font-size:.9rem; } .def-check input[type=checkbox] { flex:none; margin:0; }
+.def-speed select { min-height:40px; }
+@media (prefers-reduced-motion: reduce) { .def-plaq.on path, .def-q.hit .dot, .fix-ring { animation:none; } }
+html[data-motion="reduced"] .def-plaq.on path, html[data-motion="reduced"] .def-q.hit .dot, html[data-motion="reduced"] .fix-ring { animation:none; }

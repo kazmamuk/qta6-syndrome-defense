@@ -108,6 +108,17 @@ export function flip(s: DefenseState, q: number, t: Pauli = s.tool): DefenseStat
   return { ...s, frame, stats: { ...s.stats, clicks: s.stats.clicks + 1 } };
 }
 
+/** Points it costs to change the code size in the middle of a checkpoint round (free at the start of a round). */
+export const changeSizeCost = (s: DefenseState): number => (s.phase === "running" && s.tick > 0 ? 50 * (s.wave + 1) : 0);
+
+/** Go back to the code-size choice for the current wave. The current checkpoint round restarts with a fresh code, so changing size in the
+ *  middle of a round costs points (otherwise it would be a free way to wipe the errors before a checkpoint). */
+export function changeSize(s: DefenseState): DefenseState {
+  if (s.phase !== "running") return s;
+  const n = s.lat.n;
+  return { ...s, phase: "setup", tick: 0, frame: zeros(n), raw: zeros(n), score: Math.max(0, s.score - changeSizeCost(s)) };
+}
+
 export const setTool = (s: DefenseState, tool: Pauli): DefenseState => (activeTypes(s.wave).includes(tool) ? { ...s, tool } : s);
 export const setAssist = (s: DefenseState, assist: boolean): DefenseState => ({ ...s, assist });
 export const setReveal = (s: DefenseState, reveal: boolean): DefenseState => ({ ...s, reveal });

@@ -95,3 +95,24 @@ describe("player and checkpoints", () => {
     expect(resolveCheckpoint(last).state.phase).toBe("won");
   });
 });
+
+describe("changing the code size", () => {
+  it("is free at the start of a round and costs points in the middle; the round restarts but the checkpoint count is kept", async () => {
+    const { changeSize, changeSizeCost } = await import("../src/defense/game");
+    let s = startWave(newGame(4), 5);
+    expect(changeSizeCost(s)).toBe(0);
+    s = { ...s, score: 500, checkpoint: 2 };
+    s = runTicks(s, 2);
+    expect(changeSizeCost(s)).toBe(50);
+    const c = changeSize(s);
+    expect(c.phase).toBe("setup");
+    expect(c.score).toBe(450);
+    expect(c.tick).toBe(0);
+    expect(c.checkpoint).toBe(2);
+    expect(c.frame.X.every((v) => v === 0)).toBe(true);
+    const d7 = startWave(c, 7);
+    expect(d7.d).toBe(7);
+    expect(d7.phase).toBe("running");
+    expect(changeSize(newGame(1))).toEqual(newGame(1)); // only while running
+  });
+});
