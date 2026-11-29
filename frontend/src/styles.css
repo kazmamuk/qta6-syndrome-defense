@@ -401,3 +401,40 @@ html[data-motion="reduced"] .def-plaq.on path, html[data-motion="reduced"] .def-
 
 /* Syndrome Defense call-to-action on the Quantum Core district card */
 .def-cta { margin: 10px 0; }
+
+/* ---------- Syndrome Defense: clarity layer (tutorial, hover neighbours, edge labels, click feedback, broken chain) ---------- */
+.def-edge { font-family:var(--font-body); font-size:15px; font-weight:700; pointer-events:none; }
+.def-edge.ex { fill:var(--cyan-ink); } .def-edge.ez { fill:var(--pink-ink); }
+.def-plaq.near path { stroke-width:3; stroke-dasharray:7 5; } .def-plaq.zc.near path { stroke:var(--cyan-deep); } .def-plaq.xc.near path { stroke:var(--pink-deep); }
+.def-plaq.near-tool path { stroke-width:4; stroke-dasharray:none; } .def-plaq.zc.near-tool path { stroke:var(--cyan-ink); } .def-plaq.xc.near-tool path { stroke:var(--pink-ink); }
+.def-lattice.has-chain .def-grow { opacity:.3; }
+.def-chain { fill:none; stroke:#E00030; stroke-width:10; stroke-linecap:round; stroke-linejoin:round; opacity:.85; filter:drop-shadow(0 0 4px #ff2a4d); pointer-events:none; }
+.def-hint { fill:none; stroke:var(--warning); stroke-width:5; pointer-events:none; animation:defHint 1s ease-in-out infinite alternate; }
+@keyframes defHint { from { opacity:.45; } to { opacity:1; } }
+.def-fx { pointer-events:none; }
+.def-fx-ring { fill:none; stroke:var(--success); stroke-width:5; animation:defFxRing .7s ease-out forwards; transform-box:fill-box; transform-origin:center; }
+.def-fx.good .def-fx-text { font-family:var(--font-display); font-weight:900; font-size:30px; fill:var(--success-ink); animation:defFxUp .9s ease-out forwards; }
+.def-fx.bad .def-fx-text rect { fill:var(--failure-ink); }
+.def-fx.bad .def-fx-text text { font-family:var(--font-body); font-weight:700; font-size:15px; fill:#fff; }
+.def-fx.bad .def-fx-text { animation:defFxFade .9s ease-out forwards; }
+@keyframes defFxRing { from { transform:scale(.7); opacity:1; } to { transform:scale(1.8); opacity:0; } }
+@keyframes defFxUp { from { transform:translateY(6px); opacity:0; } 25% { opacity:1; } to { transform:translateY(-10px); opacity:0; } }
+@keyframes defFxFade { 0% { opacity:0; } 15% { opacity:1; } 75% { opacity:1; } 100% { opacity:0; } }
+.def-legend { display:flex; align-items:center; gap:8px; margin:6px 6px 2px; color:var(--failure-ink); font-weight:600; }
+.def-legend-line { flex:none; display:inline-block; width:28px; height:6px; border-radius:3px; background:#E00030; }
+.def-tut-offer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; background:var(--panel-2); border:2px solid var(--cyan-deep); border-radius:12px; padding:10px 12px; margin:4px 0 10px; font-weight:600; }
+.def-tut-offer span { min-width:0; overflow-wrap:anywhere; }
+.def-tut-card h3.def-tut-title { margin:0 0 6px; }
+.def-tut-dots { display:flex; gap:6px; list-style:none; padding:0; margin:0 0 10px; }
+.def-tut-dots li { flex:1; height:8px; border-radius:4px; background:var(--track); }
+.def-tut-dots li.done { background:var(--success); } .def-tut-dots li.now { background:var(--grad); }
+.def-tut-line { margin:.35em 0; line-height:1.4; overflow-wrap:anywhere; }
+.def-tut-feedback { margin:10px 0 4px; padding:8px 10px; border-radius:10px; font-weight:600; line-height:1.4; border-left:4px solid; }
+.def-tut-feedback.good { background:#0fa5731a; border-color:var(--success); color:var(--success-ink); }
+.def-tut-feedback.ok { background:var(--panel-2); border-color:var(--cyan-deep); }
+.def-tut-feedback.bad { background:#e5395e14; border-color:var(--failure); color:var(--failure-ink); }
+.def-tut-actions { flex-wrap:wrap; gap:8px; margin-top:10px; }
+.def-tut-play { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:260px; font-family:var(--font-display); font-size:1.6rem; color:var(--violet-ink); }
+.def-tut-play svg { width:56px; height:56px; }
+@media (prefers-reduced-motion: reduce) { .def-hint, .def-fx-ring, .def-fx .def-fx-text { animation:none; } }
+html[data-motion="reduced"] .def-hint, html[data-motion="reduced"] .def-fx-ring, html[data-motion="reduced"] .def-fx .def-fx-text { animation:none; }

@@ -8,6 +8,8 @@ import { activeTypes, changeSize, flip, newGame, resolveCheckpoint, setAssist, s
 import { Board } from "./defense/Board";
 import { BEST_KEY, DistanceChooser, Hud, SPEED, Summary, useQiskitData, VsDecoder, type Speed } from "./defense/Panels";
 import { T } from "./defense/text";
+import { Tutorial } from "./defense/Tutorial";
+import { TUT_TEXT } from "./defense/tutorialSteps";
 
 /** Syndrome Defense: a real-time surface-code arcade mode. Errors are hidden; the player reads the lit tiles (the syndrome) and fixes qubits, and a
  *  Union-Find decoder (src/defense/code.ts) cleans up and judges every checkpoint — all computed live in the browser. Layout: Board (./defense/Board),
@@ -31,13 +33,14 @@ export function Defense({ onClose }: { onClose: () => void }) {
   const [animStep, setAnimStep] = useState(0);
   const [hits, setHits] = useState<Set<number>>(new Set());
   const [showHelp, setShowHelp] = useState(true);
+  const [tutorial, setTutorial] = useState(false);
   const [undo, setUndo] = useState<{ q: number; t: Pauli }[]>([]); // the player's own fixes since the last checkpoint
   const qk = useQiskitData();
   const sRef = useRef(s); sRef.current = s;
 
   // the clock
   useEffect(() => {
-    if (s.phase !== "running" || paused || pending || showHelp) return;
+    if (s.phase !== "running" || paused || pending || showHelp || tutorial) return;
     const ms = 1500 * SPEED[speed] * Math.pow(0.96, s.wave);
     const id = window.setInterval(() => {
       const { state, hits: h } = tick(sRef.current);
@@ -46,7 +49,7 @@ export function Defense({ onClose }: { onClose: () => void }) {
       if (h.length) sfx("tick");
     }, ms);
     return () => window.clearInterval(id);
-  }, [s.phase, s.wave, paused, pending, speed, showHelp, sfx]);
+  }, [s.phase, s.wave, paused, pending, speed, showHelp, tutorial, sfx]);
 
   // checkpoint: resolve, then animate the decoder
   useEffect(() => {
@@ -121,6 +124,8 @@ export function Defense({ onClose }: { onClose: () => void }) {
 
       {showHelp && (
         <Panel title={T.help.title} accent="cyan" className="def-help">
+          <div className="def-tut-offer"><span>{TUT_TEXT.offer}</span>
+            <button className="primary" onClick={() => { setShowHelp(false); setTutorial(true); sfx("confirm"); }}><Icon name="help" /> {TUT_TEXT.open}</button></div>
           <ol>{T.help.steps.map((x) => <li key={x}>{x}</li>)}</ol>
           <p className="small">{T.help.tip}</p>
           <p className="small muted">{T.help.keys}</p>
@@ -128,10 +133,11 @@ export function Defense({ onClose }: { onClose: () => void }) {
         </Panel>
       )}
 
-      {(s.phase === "over" || s.phase === "won") && !pending ? <Summary s={s} best={readBest()} onRestart={restart} /> : (
+      {tutorial ? <Tutorial onDone={() => setTutorial(false)} reducedMotion={reducedMotion} sfx={sfx} /> : (s.phase === "over" || s.phase === "won") && !pending ? <Summary s={s} best={readBest()} onRestart={restart} /> : (
         <div className="def-layout">
           <div className="def-board">
-            <Board s={view} anim={pending ? { verdict: pending.verdict, step: animStep } : null} onFlip={onFlip} hits={reducedMotion ? new Set() : hits} />
+            <Board s={view} anim={pending ? { verdict: pending.verdict, step: animStep } : null} onFlip={onFlip} hits={reducedMotion ? new Set() : hits} reducedMotion={reducedMotion} />
+            {pending && animDone && pending.verdict.failed && <p className="def-legend small"><span className="def-legend-line" aria-hidden="true" /> {TUT_TEXT.legend}</p>}
             {pending && (
               <div className={`def-verdict ${animDone ? (pending.verdict.failed ? "bad" : "good") : ""}`} role="status" aria-live="polite">
                 {!animDone ? <p>{left ? T.verdict.working(left) : T.verdict.nothingLeft}</p> : (
