@@ -2,7 +2,8 @@
 //
 // Model: rotated surface code of odd distance d under CODE-CAPACITY noise (independent Pauli errors on data qubits, perfect stabilizer
 // measurements). This is the model used by the base game's hand-decoding puzzles (C2–C5) and it is stated in the UI. Measurement errors
-// (phenomenological / circuit-level noise) are NOT modelled in this mode.
+// (phenomenological / circuit-level noise) are NOT modelled here: code.ts is a 2D code-capacity decoder. The campaign's readout errors
+// ("fake lights") are a mask on the DISPLAYED syndrome that lives in game.ts; the decoder in this file always gets a syndrome as input.
 //
 // Layout (x = column i, y = row j, data qubit q = j*d + i). A plaquette sits on the corner (a, b), a, b ∈ {-1 … d-1}, and touches the data
 // qubits (a,b) (a+1,b) (a,b+1) (a+1,b+1) that exist. Checkerboard type: Z if a+b is even, X if odd. Interior plaquettes are all kept; on the

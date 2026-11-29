@@ -9,7 +9,8 @@
 // We fix p_eff per wave (the number the player and the Qiskit data talk about) and derive p_t from it exactly.
 //
 // Campaign mechanics (src/defense/campaign.ts): readout errors change only what the player SEES (the displayed syndrome = true syndrome XOR a
-// fresh readout mask each round); the checkpoint itself is a perfect final readout of the data qubits, as in a real memory experiment. Hot and
+// fresh readout mask each round); the checkpoint itself is an idealised, perfect final readout of the data qubits (real experiments measure
+// one basis per shot, with readout noise of their own). Hot and
 // leaked qubits change the per-qubit error rate; a cosmic burst flips a 3×3 patch with probability ½ per qubit. Every error lands identically in
 // the player's frame, the "waited" frame and the "computer alone" frame, so the comparisons stay fair.
 import { isLogical, makeLattice, rng, syndrome, unionFind, type Lattice, type Pauli, type UfResult } from "./code";
@@ -43,6 +44,8 @@ export const tickMs = (wave: number, level: Level = "normal") => 1500 * LEVELS[l
 /** a clean checkpoint adds +25 % points per streak step after the first, up to double */
 export const streakMultiplier = (streak: number) => Math.min(2, 1 + 0.25 * Math.max(0, streak - 1));
 
+/** the per-interval error rate of a channel that is m times as strong (m independent copies composed; m may be fractional) */
+export const scaleP = (p: number, m: number) => (1 - Math.pow(1 - 2 * Math.min(0.4999, p), m)) / 2;
 export const perTickP = (pEff: number, k = TICKS_PER_CHECKPOINT) => (1 - Math.pow(1 - 2 * Math.min(0.4999, pEff), 1 / k)) / 2;
 /** arcade schedule of error types */
 export const activeTypes = (wave: number, level: Level = "normal"): Pauli[] => (wave >= LEVELS[level].phaseWave ? ["X", "Z"] : ["X"]);
@@ -57,7 +60,8 @@ export interface Verdict {
   failed: boolean;
   /** the computer playing every round on the same errors, seeing the same (possibly wrong) lights as the player */
   decoderAloneFailed: boolean;
-  /** nobody touches anything until the check, then the computer decodes once (what the Qiskit numbers describe) */
+  /** nobody touches anything until the check, then the computer decodes once (what the Qiskit numbers describe, but only for i.i.d.
+   *  code-capacity waves without campaign events: hot / leaked qubits and cosmic bursts are not in that data) */
   waitedFailed: boolean;
   /** the player had cleared every light before the checkpoint (the decoder had nothing to do) */
   playerCleared: boolean;
@@ -100,6 +104,8 @@ export interface Mech {
   burst: number[];
   /** the computer's suggestion for the current lights (Decoder hint item) */
   hint: Frames | null;
+  /** readout noise only: the lights the "computer alone" saw last round and did not act on yet (its persistence filter) */
+  alonePrev: Frames;
 }
 
 export interface DefenseState {
@@ -132,8 +138,9 @@ export interface DefenseState {
 }
 
 const zeros = (n: number): Frames => ({ X: new Uint8Array(n), Z: new Uint8Array(n) });
+const checkZeros = (lat: Lattice): Frames => ({ X: new Uint8Array(lat.checks.X.length), Z: new Uint8Array(lat.checks.Z.length) });
 const freshMech = (lat: Lattice, keep?: Pick<Mech, "sentinels" | "leaked" | "hot" | "scanned">): Mech => ({
-  mask: { X: new Uint8Array(lat.checks.X.length), Z: new Uint8Array(lat.checks.Z.length) }, clear: 0, pings: [], shield: 0, cosmic: null, burst: [], hint: null,
+  mask: checkZeros(lat), alonePrev: checkZeros(lat), clear: 0, pings: [], shield: 0, cosmic: null, burst: [], hint: null,
   sentinels: keep?.sentinels ?? [], leaked: keep?.leaked ?? [], hot: keep?.hot ?? -1, scanned: keep?.scanned ?? -1,
 });
 
@@ -201,15 +208,18 @@ export function tick(s: DefenseState): { state: DefenseState; hits: { q: number;
   const frame: Frames = { X: s.frame.X.slice(), Z: s.frame.Z.slice() };
   const raw: Frames = { X: s.raw.X.slice(), Z: s.raw.Z.slice() };
   const alone: Frames = { X: s.alone.X.slice(), Z: s.alone.Z.slice() };
-  const hits: { q: number; t: Pauli }[] = [];
-  const hitOne = (q: number, t: Pauli) => { frame[t][q] ^= 1; raw[t][q] ^= 1; alone[t][q] ^= 1; hits.push({ q, t }); };
+  const hitOne = (q: number, t: Pauli) => { frame[t][q] ^= 1; raw[t][q] ^= 1; alone[t][q] ^= 1; };
   const draws = s.draws + 1;
-  const mech: Mech = { ...s.mech, pings: [], burst: [], hint: null };
-  // per-qubit rate: the hot qubit is worse, a leaked qubit is completely random, decoupling halves phase flips
+  const t1 = s.tick + 1;
+  // the decoder hint stays valid until new errors arrive (or the computer helper changes the frame)
+  const mech: Mech = { ...s.mech, pings: [], burst: [] };
+  // leakage first (at most one leaked qubit at a time), so a qubit that leaks acts leaked in this same round
+  if (M.leak > 0 && mech.leaked.length === 0 && r() < M.leak) mech.leaked = [Math.floor(r() * s.lat.n)];
+  // per-qubit rate: the hot qubit is worse, a leaked qubit is completely random, decoupling halves phase flips (rates scale per interval)
   const special = M.hot > 0 || M.leak > 0 || mech.shield > 0;
-  const ptHot = perTickP(Math.min(0.45, pEff * M.hot));
-  const ptHotZ = mech.shield > 0 ? perTickP(Math.min(0.45, pEff * M.hot * SHIELD_FACTOR)) : ptHot;
-  const ptZ = mech.shield > 0 ? perTickP(pEff * SHIELD_FACTOR) : pt;
+  const ptHot = perTickP(scaleP(pEff, M.hot));
+  const ptHotZ = mech.shield > 0 ? perTickP(scaleP(pEff, M.hot * SHIELD_FACTOR)) : ptHot;
+  const ptZ = mech.shield > 0 ? perTickP(scaleP(pEff, SHIELD_FACTOR)) : pt;
   for (const t of types) for (let q = 0; q < s.lat.n; q++) {
     let p = pt;
     if (special) {
@@ -220,7 +230,7 @@ export function tick(s: DefenseState): { state: DefenseState; hits: { q: number;
     if (r() < p) hitOne(q, t);
   }
   if (mech.shield > 0) mech.shield--;
-  // cosmic ray: scheduled at the first round of a checkpoint interval, lands COSMIC_WARNING rounds later
+  // cosmic ray: scheduled at the first round of a checkpoint interval (the warning round), lands COSMIC_WARNING rounds later
   if (M.cosmic > 0) {
     if (mech.cosmic) {
       if (mech.cosmic.in <= 1) {
@@ -228,29 +238,44 @@ export function tick(s: DefenseState): { state: DefenseState; hits: { q: number;
         for (const t of types) for (const q of area) if (r() < 0.5) hitOne(q, t);
         mech.burst = area; mech.cosmic = null;
       } else mech.cosmic = { ...mech.cosmic, in: mech.cosmic.in - 1 };
-    } else if (s.tick === 0 && r() < M.cosmic) mech.cosmic = { in: COSMIC_WARNING + 1, center: Math.floor(r() * s.lat.n) };
+    } else if (s.tick === 0 && r() < M.cosmic) mech.cosmic = { in: COSMIC_WARNING, center: Math.floor(r() * s.lat.n) };
   }
-  // leakage: at most one leaked qubit at a time
-  if (M.leak > 0 && mech.leaked.length === 0 && r() < M.leak) mech.leaked = [Math.floor(r() * s.lat.n)];
-  // readout errors on the displayed lights (fresh every round); a re-measure gives a clean view for a few rounds
+  // the qubits hit this round = the net change of the frame (a background flip and a burst flip on the same qubit cancel)
+  const hits: { q: number; t: Pauli }[] = [];
+  for (const t of types) for (let q = 0; q < s.lat.n; q++) if (frame[t][q] !== s.frame[t][q]) hits.push({ q, t });
+  // readout errors on the displayed lights (fresh every round); a re-measure gives the player a clean view for a few rounds
   if (M.readout > 0) {
     if (mech.clear > 0) mech.clear--;
     const fresh = (n: number) => Uint8Array.from({ length: n }, () => (r() < M.readout ? 1 : 0));
     mech.mask = { X: fresh(s.lat.checks.X.length), Z: fresh(s.lat.checks.Z.length) };
   }
   mech.pings = hits.filter((h) => mech.sentinels.includes(h.q));
+  if (hits.length || s.assist) mech.hint = null;
+  // the computer helper decodes what the player sees (fake lights included, unless the view is clear)
+  const playerNoisy = M.readout > 0 && mech.clear === 0;
   if (s.assist) for (const t of types) {
-    const { correction } = unionFind(s.lat.graph[t], syndrome(s.lat, t, frame[t]));
+    let y = syndrome(s.lat, t, frame[t]);
+    if (playerNoisy) y = y.map((v, k) => v ^ mech.mask[t][k]);
+    const { correction } = unionFind(s.lat.graph[t], y);
     for (let q = 0; q < s.lat.n; q++) frame[t][q] ^= correction[q];
   }
-  // the computer alone sees the same lights as the player, readout errors included
-  for (const t of types) {
-    let y = syndrome(s.lat, t, alone[t]);
-    if (M.readout > 0 && mech.clear === 0) y = y.map((v, k) => v ^ mech.mask[t][k]);
-    const { correction } = unionFind(s.lat.graph[t], y);
+  // the computer alone: without readout errors it decodes every round. With readout errors it sees its own lights through the same mask
+  // (it has no Re-measure) and only acts on lights that were on in two rounds in a row (a simple persistence filter against fake lights);
+  // the last round of an interval is skipped, since nobody gets to act on that round's view before the check.
+  if (M.readout === 0) for (const t of types) {
+    const { correction } = unionFind(s.lat.graph[t], syndrome(s.lat, t, alone[t]));
     for (let q = 0; q < s.lat.n; q++) alone[t][q] ^= correction[q];
+  } else if (t1 < TICKS_PER_CHECKPOINT) {
+    const prev: Frames = { X: mech.alonePrev.X.slice(), Z: mech.alonePrev.Z.slice() };
+    for (const t of types) {
+      const view = syndrome(s.lat, t, alone[t]).map((v, k) => v ^ mech.mask[t][k]);
+      const act = view.map((v, k) => v & (mech.alonePrev[t][k] ?? 0));
+      const { correction } = unionFind(s.lat.graph[t], act);
+      for (let q = 0; q < s.lat.n; q++) alone[t][q] ^= correction[q];
+      prev[t] = view.map((v, k) => v & (act[k] ^ 1)); // remember what it saw and has not acted on yet
+    }
+    mech.alonePrev = prev;
   }
-  const t1 = s.tick + 1;
   return { state: { ...s, frame, raw, alone, draws, mech, assisted: s.assisted || s.assist, tick: t1, phase: t1 >= TICKS_PER_CHECKPOINT ? "checkpoint" : "running" }, hits };
 }
 
@@ -259,7 +284,11 @@ export function flip(s: DefenseState, q: number, t: Pauli = s.tool): DefenseStat
   if (s.phase !== "running" || q < 0 || q >= s.lat.n || !typesOf(s).includes(t)) return s;
   const frame: Frames = { ...s.frame, [t]: s.frame[t].slice() };
   frame[t][q] ^= 1;
-  return { ...s, frame, mech: { ...s.mech, hint: null }, stats: { ...s.stats, clicks: s.stats.clicks + 1 } };
+  // clicking a suggested qubit removes just that ring; any other click makes the suggestion stale
+  const h = s.mech.hint;
+  let hint: Frames | null = null;
+  if (h && h[t][q] === 1) { hint = { ...h, [t]: h[t].slice() }; hint[t][q] = 0; if (!hint.X.some((v) => v) && !hint.Z.some((v) => v)) hint = null; }
+  return { ...s, frame, mech: { ...s.mech, hint }, stats: { ...s.stats, clicks: s.stats.clicks + 1 } };
 }
 
 // ---------------------------------------------------------------- items and the shop
@@ -269,11 +298,12 @@ export function canUse(s: DefenseState, item: ItemId): boolean {
   if (s.phase !== "running") return false;
   switch (item) {
     case "sentinel": return s.mech.sentinels.length < MAX_SENTINELS;
-    case "remeasure": return s.mission.readout > 0 && s.mech.clear === 0;
+    case "remeasure": return s.tick > 0 && s.mission.readout > 0 && s.mech.clear === 0;
     case "shield": return typesOf(s).includes("Z") && s.mech.shield === 0;
-    case "calibrate": return s.mech.scanned === -1;
+    case "calibrate": return s.mission.hot > 0 && s.mech.scanned === -1;
     case "reset": return s.mech.leaked.length > 0;
-    case "hint": case "discard": return true;
+    // nothing to see or to throw away before the first round of noise
+    case "hint": case "discard": return s.tick > 0;
   }
 }
 
@@ -299,7 +329,12 @@ export function useItem(s: DefenseState, slot: number, target?: number): Defense
     case "reset": mech.leaked = []; break;
     case "discard":
       // post-selection: this checkpoint round is thrown away and started again from a freshly encoded qubit; nothing is judged
-      return { ...s, items, frame: zeros(n), raw: zeros(n), alone: zeros(n), tick: 0, assisted: false, mech: { ...mech, cosmic: null, hint: null, clear: 0 }, stats: { ...stats, discarded: s.stats.discarded + 1 } };
+      // the round restarts like a new checkpoint interval: view, warnings and the computer's memory are reset; a running shield keeps going
+      return {
+        ...s, items, frame: zeros(n), raw: zeros(n), alone: zeros(n), tick: 0, assisted: false,
+        mech: { ...freshMech(s.lat, { sentinels: mech.sentinels, leaked: mech.leaked, hot: mech.hot, scanned: mech.scanned }), shield: mech.shield },
+        stats: { ...stats, discarded: s.stats.discarded + 1 },
+      };
   }
   return { ...s, items, mech, stats };
 }
@@ -384,13 +419,14 @@ export function resolveCheckpoint(s: DefenseState, recordSteps = true): { state:
   let { wave, checkpoint } = s;
   checkpoint++;
   let phase: Phase = "running";
-  let mech: Mech = freshMech(s.lat, { sentinels: s.mech.sentinels, leaked: s.mech.leaked, hot: s.mech.hot, scanned: s.mech.scanned });
+  // within a wave the tools keep running: a shield or a re-measure bought near the end of a round is not cut short by the checkpoint
+  let mech: Mech = { ...freshMech(s.lat, { sentinels: s.mech.sentinels, leaked: s.mech.leaked, hot: s.mech.hot, scanned: s.mech.scanned }), shield: s.mech.shield, clear: s.mech.clear };
   if (shields <= 0) phase = "over";
   else if (checkpoint >= s.mission.checkpointsPerWave) {
     checkpoint = 0; wave++; phase = "setup";
-    shields = Math.min(s.mission.shields, shields + 1); // surviving a wave repairs one shield
-    mech = freshMech(s.lat); // a new wave: sentinels are collected, leaks cleared, a new hot qubit will be drawn
+    mech = freshMech(s.lat); // a new wave: sentinels are collected, leaks cleared, shield and clear view end, a new hot qubit will be drawn
     if (wave >= waveCount(s)) { phase = "won"; wave = waveCount(s) - 1; }
+    else if (counted) shields = Math.min(s.mission.shields, shields + 1); // surviving a (real) wave repairs one shield
   }
   const n = s.lat.n;
   return {
