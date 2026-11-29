@@ -4,7 +4,7 @@ import { BlochSphere } from "../components/BlochSphere";
 import { LiveHistogram } from "../components/LiveHistogram";
 import { Panel } from "../components/common";
 import { PUZZLES, GATES1, bloch, bits, fidelity, probabilities, run, sample, type Op } from "../qsim";
-import { safeStorage } from "../engine";
+import { safeStorage } from "../storage";
 
 /** Circuit Lab: the Quantum Circuit Puzzle as a practice mini-game. The player drags (or clicks) gates onto two qubit wires; everything shown is computed LIVE by
  *  an exact state-vector simulation (src/qsim.ts): the Bloch spheres, the probabilities and the fidelity with the target. Nothing is precomputed and no hardware is

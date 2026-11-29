@@ -20,22 +20,19 @@ export function lazyScreen<P extends object>(load: () => Promise<ComponentType<P
   return Object.assign(Screen, { preload });
 }
 
-export const MissionScreen = lazyScreen(() => import("./MissionScreen").then((m) => m.MissionScreen));
 export const Codex = lazyScreen<{ onClose: () => void }>(() => import("./Codex").then((m) => m.Codex));
-export const Sandbox = lazyScreen<{ onClose: () => void }>(() => import("./Sandbox").then((m) => m.Sandbox));
 export const SettingsScreen = lazyScreen<{ onClose: () => void }>(() => import("./Settings").then((m) => m.SettingsScreen));
 export const Credits = lazyScreen<{ onClose: () => void }>(() => import("./Credits").then((m) => m.Credits));
 export const CircuitLab = lazyScreen<{ onClose: () => void }>(() => import("./CircuitLab").then((m) => m.CircuitLab));
-export const Defense = lazyScreen<{ onClose: () => void }>(() => import("./Defense").then((m) => m.Defense));
+export const Defense = lazyScreen<{ mission: import("../defense/campaign").MissionId; onExit: () => void }>(() => import("./Defense").then((m) => m.Defense));
+export const DemoTour = lazyScreen<{ onExit: () => void }>(() => import("./DemoTour").then((m) => m.DemoTour));
 
-export const loadMissionScreen = () => MissionScreen.preload();
-
-/** Fetch the mission-screen chunk first and then the overlay chunks (about 100 kB together, 30 kB gzipped). Resolves when all of them have loaded. */
-export const preloadScreens = (): Promise<void> => loadMissionScreen().then(() => Promise.all([Codex.preload(), SettingsScreen.preload(), Sandbox.preload(), Credits.preload(), CircuitLab.preload()])).then(() => undefined);
+/** Fetch the game screen and the overlay chunks. Resolves when all of them have loaded. */
+export const preloadScreens = (): Promise<void> => Promise.all([Codex.preload(), SettingsScreen.preload(), Credits.preload(), CircuitLab.preload()]).then(() => undefined);
 
 /** Warm the same chunks once the title screen is up and the browser is idle. */
 export function warmOverlays(): void {
-  const run = () => { void preloadScreens().catch(() => undefined); };
+  const run = () => { void preloadScreens().catch(() => undefined); void Defense.preload().catch(() => undefined); };
   const w = window as unknown as { requestIdleCallback?: (f: () => void) => void };
   if (w.requestIdleCallback) w.requestIdleCallback(run); else setTimeout(run, 800);
 }

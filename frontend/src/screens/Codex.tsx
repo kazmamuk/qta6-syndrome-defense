@@ -2,12 +2,12 @@ import { useState } from "react";
 import { CAST, WORLD } from "../content/narrative";
 import { Portrait } from "../art";
 import { REPO_URL, researchUrl } from "../config";
-import type { Json } from "../engine";
+import GLOSSARY from "../content/glossary.json";
 import { Panel } from "../components/common";
 import { Icon } from "../art";
 import { EquationBlock, ScientificText } from "../math";
 import { useUi } from "../ui";
-import { useGame } from "../store";
+import { useNav } from "../nav";
 
 const DOCS: [string, string][] = [
   ["research/02_quantum_foundations.md", "Quantum foundations"], ["research/03_error_detection.md", "Error detection (spacetime checks)"], ["research/04_error_mitigation.md", "Error mitigation"],
@@ -26,7 +26,8 @@ const DISTINCTIONS: [string, string][] = [
 
 type Tab = "concepts" | "research" | "cast";
 
-function Entry({ g }: { g: Json }) {
+interface GlossaryEntry { term: string; pillar?: string; level?: string; def: string; tex?: string; note?: string }
+function Entry({ g }: { g: GlossaryEntry }) {
   return (
     <div className="codex-entry">
       <dt>{g.term}</dt>
@@ -59,18 +60,18 @@ function UnionFindSection({ onPlay }: { onPlay: () => void }) {
 
 /** Quantum Codex. "Concepts" is Level 2 (plain definition + the defining equation); "Research mode" is Level 3 (assumptions, estimator details, sources). */
 export function Codex({ onClose }: { onClose: () => void }) {
-  const { data } = useGame();
-  const { overlayTab, open } = useUi();
+  const { overlayTab, close } = useUi();
+  const { go } = useNav();
   const [tab, setTab] = useState<Tab>(overlayTab === "research" ? "research" : "concepts");
   const tabs: [Tab, string][] = [["concepts", "Concepts"], ["research", "Research mode"], ["cast", "Cast"]];
-  const entries: Json[] = data?.glossary ?? [];
+  const entries: GlossaryEntry[] = GLOSSARY as GlossaryEntry[];
   return (
     <div>
       <div className="row"><button onClick={onClose}>← Back</button><h2 style={{ margin: 0 }}>Quantum Codex</h2></div>
       <div role="tablist" aria-label="Codex sections" className="row tight">
         {tabs.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} className="tab" onClick={() => setTab(id)}>{label}</button>)}
       </div>
-      {tab === "concepts" && <UnionFindSection onPlay={() => open("defense")} />}
+      {tab === "concepts" && <UnionFindSection onPlay={() => { close(); go({ kind: "map" }); }} />}
       {tab === "concepts" && <Panel><dl className="glossary">{entries.filter((g) => g.level !== "research").map((g) => <Entry key={g.term} g={g} />)}</dl></Panel>}
       {tab === "research" && (
         <>

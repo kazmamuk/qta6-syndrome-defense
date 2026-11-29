@@ -4,7 +4,6 @@ import { PHYSICISTS, PhysicistBackdrop, PhysicistPortrait, PosterMath, type Phys
 import { StudioLogo } from "../art/StudioLogo";
 import { whenMathReady } from "../math";
 import { useSettings } from "../settings";
-import { useGame } from "../store";
 import { preloadScreens } from "./lazy";
 
 /** The one opening sequence: a black screen, the GTU QOS GAMES studio logo (5 s including its fade-in and fade-out), then four illustrated posters of the
@@ -27,10 +26,9 @@ const FADE_S = 0.6;
 const END_HOLD_S = 0.3; // the full bar stays visible for this long before the menu opens
 const NON_SKIP_KEYS = new Set(["Tab", "Shift", "Control", "Alt", "Meta", "CapsLock"]); // Tab must stay free to reach the buttons
 
-/** Real loading progress: the four things the game needs before the menu is fully ready, each reported when it has actually finished.
+/** Real loading progress: the three things the game needs before the menu is fully ready, each reported when it has actually finished.
  *  Nothing here is a timer or an estimate; the count moves only when one of them completes. */
 export function useLoadProgress(): { done: number; total: number; ready: boolean } {
-  const { data } = useGame();
   const [fonts, setFonts] = useState(() => typeof document === "undefined" || !(document as unknown as { fonts?: unknown }).fonts);
   const [screens, setScreens] = useState(false);
   const [math, setMath] = useState(false);
@@ -46,8 +44,8 @@ export function useLoadProgress(): { done: number; total: number; ready: boolean
     if (w.requestIdleCallback) w.requestIdleCallback(start); else window.setTimeout(start, 60); // after the first frame has painted
     return () => { live = false; };
   }, []);
-  const done = [data !== null, fonts, screens, math].filter(Boolean).length;
-  return { done, total: 4, ready: done === 4 };
+  const done = [fonts, screens, math].filter(Boolean).length;
+  return { done, total: 3, ready: done === 3 };
 }
 
 const Poster = memo(function Poster({ p, index, state, reduced }: { p: Physicist; index: number; state: "idle" | "active" | "leaving" | "done"; reduced: boolean }) {

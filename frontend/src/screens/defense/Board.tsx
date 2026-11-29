@@ -3,7 +3,7 @@
 // hint rings (tutorial) and the red chain that broke the data after a failed check.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { syndrome, type Pauli, type UfStep } from "../../defense/code";
-import { activeTypes, syndromes, type DefenseState, type Verdict } from "../../defense/game";
+import { shownSyndromes, typesOf, type DefenseState, type Verdict } from "../../defense/game";
 import { brokenChain, type BrokenChain } from "./chain";
 import { BOARD, BOUNDARY_OFFSET, edgeEnds, geometry, PAD, plaquetteCenter, plaquettePath, pos, type Geo } from "./geometry";
 import { T } from "./text";
@@ -59,8 +59,8 @@ function chainPoints(g: Geo, s: DefenseState, c: BrokenChain): string {
 export function Board({ s, anim, onFlip, hits, hint, chain, reducedMotion = false, judge }: BoardProps) {
   const { lat, d } = s;
   const g = geometry(d);
-  const synd = useMemo(() => syndromes(s), [s]);
-  const types = activeTypes(s.wave, s.level);
+  const synd = useMemo(() => shownSyndromes(s), [s]);
+  const types = typesOf(s);
   const [hover, setHover] = useState<number | null>(null);
   const [fx, setFx] = useState<{ q: number; kind: "good" | "bad"; id: number } | null>(null);
   const fxTimer = useRef<number | undefined>(undefined);
@@ -88,7 +88,8 @@ export function Board({ s, anim, onFlip, hits, hint, chain, reducedMotion = fals
     if (playing && types.includes(s.tool)) {
       const before = synd[s.tool].reduce((a, b) => a + b, 0);
       const f = s.frame[s.tool].slice(); f[q] ^= 1;
-      const after = syndrome(lat, s.tool, f).reduce((a, b) => a + b, 0);
+      const noisy = !!s.mission.readout && s.mech.clear === 0;
+      const after = syndrome(lat, s.tool, f).reduce((a, b, k) => a + (b ^ (noisy ? s.mech.mask[s.tool][k] : 0)), 0);
       const kind = judge ? judge(q) : after < before ? "good" : after > before ? "bad" : null;
       window.clearTimeout(fxTimer.current);
       if (kind) { setFx({ q, kind, id: Date.now() }); fxTimer.current = window.setTimeout(() => setFx(null), reducedMotion ? 1400 : 900); }

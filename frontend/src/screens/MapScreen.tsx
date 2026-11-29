@@ -1,75 +1,38 @@
-import { useMemo, useState, type KeyboardEvent } from "react";
-import { DistrictScene, Icon, MAP_DISTRICTS, MapBlocks, MapSea } from "../art";
-import { OperatorPanel, Stars } from "../components/progress";
-import { WINGS } from "../content/crisis";
-import { DISTRICT_ART, CAST } from "../content/narrative";
-import { starsOf } from "../progression";
-import { lockReason, type Json } from "../engine";
-import { preloadMath } from "../math";
+import { useState, type KeyboardEvent } from "react";
+import { DistrictScene, Icon, MAP_DISTRICTS, MapBlocks, MapSea, Portrait } from "../art";
+import { CAST, DISTRICT_ART } from "../content/narrative";
+import { REGION_TEXT } from "../content/regions";
+import { MISSIONS, REGION_ORDER, type RegionId } from "../defense/campaign";
+import { isOpen, nextRegion, totalStars, useNav } from "../nav";
 import { useSettings } from "../settings";
-import { useGame } from "../store";
-import { useUi } from "../ui";
-import { useEffect } from "react";
-import { DemoHub } from "./DemoHub";
-import { loadMissionScreen } from "./lazy";
 
-const diffDots = (d: string) => ({ beginner: 1, intermediate: 2, advanced: 3 } as Record<string, number>)[d] ?? 1;
-export const Difficulty = ({ d }: { d: string }) => <span className="chip" title={`difficulty: ${d}`} aria-label={`difficulty ${d}`}>{"●".repeat(diffDots(d))}{"○".repeat(3 - diffDots(d))} {d}</span>;
+export const Stars = ({ n, max = 3 }: { n: number; max?: number }) => (
+  <span className="stars" aria-label={`${n} of ${max} stars`}>{"★".repeat(n)}<span className="muted">{"☆".repeat(Math.max(0, max - n))}</span></span>
+);
 
-/** The first unlocked, uncompleted mission in campaign order: "current objective". */
-export function nextObjective(data: Json, progress: { completed: Record<string, unknown> }, isUnlocked: (m: Json) => boolean): Json | null {
-  return (data.missions as Json[]).find((m) => !(m.id in progress.completed) && isUnlocked(m)) ?? null;
-}
-
+/** The campaign: six districts of Quantum City, one Syndrome Defense mission each, opened in order. */
 export function MapScreen() {
-  const { mode } = useGame();
-  return mode === "demo" ? <DemoHub /> : <CampaignMap />;
-}
-
-function CampaignMap() {
-  const { data, progress, selectMission, go, isUnlocked, notice, mode } = useGame();
+  const { progress, go } = useNav();
   const { sfx } = useSettings();
-  const { open } = useUi();
-  const missions: Json[] = data?.missions ?? [];
-  const districts: Json[] = data?.districts ?? [];
-  const objective = useMemo(() => (data ? nextObjective(data, progress, isUnlocked) : null), [data, progress, isUnlocked]);
-  // start on the district that holds the recommended mission, so the player never has to hunt for it
-  const [sel, setSel] = useState<string>(() => objective?.district ?? "academy");
-  useEffect(() => { preloadMath(); void loadMissionScreen(); }, []);
-  if (!data) return null;
-  const stats = (id: string) => {
-    const ms = missions.filter((m) => m.district === id);
-    const done = ms.filter((m) => m.id in progress.completed).length;
-    const open = ms.filter((m) => isUnlocked(m)).length;
-    return { ms, done, open, locked: open === 0 };
-  };
-  const total = Object.keys(progress.completed).length;
-  const pick = (id: string) => { sfx("select"); setSel(id); };
-  const onKey = (id: string) => (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(id); } };
-  const art = DISTRICT_ART[sel];
-  const sd = districts.find((d) => d.id === sel);
-  const st = stats(sel);
-  const start = (m: Json) => { sfx("confirm"); selectMission(m.id); };
+  const next = nextRegion(progress);
+  const [sel, setSel] = useState<RegionId>(() => next ?? "academy");
+  const pick = (id: RegionId) => { sfx("select"); setSel(id); };
+  const onKey = (id: RegionId) => (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(id); } };
+  const t = REGION_TEXT[sel], art = DISTRICT_ART[sel], rec = progress.regions[sel], open = isOpen(progress, sel), rules = MISSIONS[sel];
+  const prev = REGION_ORDER[REGION_ORDER.indexOf(sel) - 1];
+  const start = () => { sfx("confirm"); go({ kind: "play", mission: sel }); };
   return (
-    <div>
+    <div className="campaign">
       <div className="row spread">
-        <div className="row"><button onClick={() => go("main_menu")}>← Menu</button><h2 style={{ margin: 0 }}>Quantum City</h2></div>
-        <span className="chip"><Icon name="star" /> {total} / {missions.length} missions</span>
+        <div className="row"><button onClick={() => go({ kind: "menu" })}>← Menu</button><h2 style={{ margin: 0 }}>Quantum City</h2></div>
+        <span className="chip"><Icon name="star" /> {totalStars(progress)} / 18 stars</span>
       </div>
-      {notice && <p className="notice" role="alert">{notice}</p>}
-      {mode !== "demo" && <OperatorPanel />}
-      {objective && (
-        <section className="next-card" aria-label="Recommended next mission">
-          <div><span className="chip hot">Next mission</span> <strong>{objective.id} · {objective.title}</strong><br /><span className="muted small">{DISTRICT_ART[objective.district]?.arc}</span></div>
-          <button className="primary" onClick={() => start(objective)}><Icon name="play" /> Go to mission</button>
-        </section>
-      )}
       <div role="tablist" aria-label="Districts" className="district-tabs">
-        {districts.map((d) => {
-          const s = stats(d.id), a = DISTRICT_ART[d.id];
+        {REGION_ORDER.map((id, i) => {
+          const o = isOpen(progress, id), r = progress.regions[id];
           return (
-            <button key={d.id} role="tab" aria-selected={sel === d.id} className={`tab district-tab ${sel === d.id ? "on" : ""}`} style={{ borderColor: a.color }} onClick={() => pick(d.id)}>
-              {d.name} <span className="muted small">{s.done}/{s.ms.length}{s.locked ? " · locked" : ""}</span>
+            <button key={id} role="tab" aria-selected={sel === id} className={`tab district-tab ${sel === id ? "on" : ""}`} style={{ borderColor: DISTRICT_ART[id].color }} onClick={() => pick(id)}>
+              {i + 1}. {REGION_TEXT[id].name} <span className="muted small">{o ? (r ? `${"★".repeat(r.stars)}` : "new") : "locked"}</span>
             </button>
           );
         })}
@@ -79,74 +42,45 @@ function CampaignMap() {
           <svg viewBox="0 0 1200 680" role="presentation">
             <MapSea />
             {MAP_DISTRICTS.map((m) => {
-              const s = stats(m.id);
-              const selected = sel === m.id;
-              const label = `${m.name}: ${s.done} of ${s.ms.length} missions completed${s.locked ? ", locked" : ""}${selected ? ", selected" : ""}`;
+              const id = m.id as RegionId, o = isOpen(progress, id), r = progress.regions[id], selected = sel === id;
+              const label = `${m.name}: ${o ? (r ? `${r.stars} of 3 stars` : "open") : "locked"}${selected ? ", selected" : ""}`;
               return (
-                <g key={m.id} className="district-hit" role="button" tabIndex={0} aria-label={label} aria-pressed={selected} onClick={() => pick(m.id)} onKeyDown={onKey(m.id)} style={{ color: m.color }}>
-                  <polygon className="shape" points={m.points} fill={m.color} fillOpacity={s.locked ? 0.06 : selected ? 0.3 : 0.17} stroke={m.color} strokeWidth={selected ? 4 : 2} strokeDasharray={s.locked ? "8 6" : undefined} />
-                  <g opacity={s.locked ? 0.35 : 1}><MapBlocks d={m} /></g>
+                <g key={m.id} className="district-hit" role="button" tabIndex={0} aria-label={label} aria-pressed={selected} onClick={() => pick(id)} onKeyDown={onKey(id)} style={{ color: m.color }}>
+                  <polygon className="shape" points={m.points} fill={m.color} fillOpacity={!o ? 0.06 : selected ? 0.3 : 0.17} stroke={m.color} strokeWidth={selected ? 4 : 2} strokeDasharray={!o ? "8 6" : undefined} />
+                  <g opacity={!o ? 0.35 : 1}><MapBlocks d={m} /></g>
                   <polygon className="focus-ring" points={m.points} />
-                  <text x={m.label[0]} y={m.label[1]} textAnchor="middle" fontFamily="Rajdhani, sans-serif" fontWeight="700" fontSize="26" fill="#1B1446" stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">{m.name}</text>
-                  <g transform={`translate(${m.label[0] - 46} ${m.label[1] + 8})`}>
-                    {s.ms.map((mm, i) => {
-                      const done = mm.id in progress.completed, open = isUnlocked(mm), cur = objective?.id === mm.id;
-                      return <circle key={mm.id} cx={i * 11 + 4} cy={4} r={cur ? 5.5 : 4} fill={done ? "#0FA573" : open ? "#FFFFFF" : "#C9BCF2"} stroke={cur ? "#E07A1F" : done ? "#0FA573" : open ? m.color : "#8E84BD"} strokeWidth={cur ? 3 : 2} />;
-                    })}
-                  </g>
-                  {s.locked && <g transform={`translate(${m.cx - 14} ${m.cy - 14})`} color="#FFFFFF"><rect width="28" height="28" rx="6" fill="#1B1446" opacity=".9" /><g transform="translate(2 2) scale(.96)" stroke="#FFFFFF" fill="none" strokeWidth="2"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" /></g></g>}
+                  <text x={m.label[0]} y={m.label[1]} textAnchor="middle" fontFamily="Rajdhani, sans-serif" fontWeight="700" fontSize="26" fill="#1B1446" stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">{REGION_ORDER.indexOf(id) + 1}. {m.name}</text>
+                  <text x={m.label[0]} y={m.label[1] + 26} textAnchor="middle" fontSize="22" fill={r ? "#E07A1F" : "#8E84BD"} stroke="#FFFFFF" strokeWidth="4" paintOrder="stroke">{"★".repeat(r?.stars ?? 0)}{"☆".repeat(3 - (r?.stars ?? 0))}</text>
+                  {!o && <g transform={`translate(${m.cx - 14} ${m.cy - 14})`} color="#FFFFFF"><rect width="28" height="28" rx="6" fill="#1B1446" opacity=".9" /><g transform="translate(2 2) scale(.96)" stroke="#FFFFFF" fill="none" strokeWidth="2"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" /></g></g>}
                 </g>
               );
             })}
           </svg>
         </div>
-        <aside aria-label={`${sd?.name ?? "District"} missions`}>
+        <aside aria-label={`${t.name} mission`}>
           <div className="briefing district-head">
             <div className="bg"><DistrictScene id={sel} /></div><div className="shade" />
             <div className="content" style={{ display: "block" }}>
-              <h3 style={{ margin: 0, color: "var(--ink)", borderBottom: `4px solid ${art.color}`, display: "inline-block" }}>{sd?.name}</h3>
-              <p className="small" style={{ maxWidth: 420 }}><strong>{WINGS[sel]?.chapter}</strong> · {WINGS[sel]?.name}: {WINGS[sel]?.beat ?? art.arc}</p>
-              <p className="small muted">Contact: {CAST[art.character].name}</p>
-              <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={st.ms.length} aria-valuenow={st.done} aria-label={`${sd?.name} progress`}><i style={{ width: `${(100 * st.done) / Math.max(1, st.ms.length)}%` }} /></div>
+              <h3 style={{ margin: 0, color: "var(--ink)", borderBottom: `4px solid ${art.color}`, display: "inline-block" }}>{t.name}</h3>
+              <p className="small"><strong>{t.chapter}</strong></p>
+              <p className="small">{t.story}</p>
             </div>
           </div>
-          {sel === "quantum_core" && (
-            <section className="next-card def-cta" aria-label="Syndrome Defense">
-              <div><strong>Syndrome Defense</strong> <span className="chip hot">Practice</span><br /><span className="muted small">Practise decoding in real time. Errors are hidden; read the lights and fix them before a chain crosses the code.</span></div>
-              <button className="primary" onClick={() => { sfx("confirm"); open("defense"); }}><Icon name="chip" /> Syndrome Defense</button>
-            </section>
-          )}
-          <MissionList missions={st.ms} onStart={start} objectiveId={objective?.id} />
+          <section className="region-card" aria-label="Mission">
+            <div className="row region-speaker"><Portrait who={t.speaker} className="portrait" /><div><strong>{CAST[t.speaker].name}</strong><br /><span className="muted small">{CAST[t.speaker].title}</span></div></div>
+            <p><span className="chip hot">New</span> {t.newIdea}</p>
+            <p className="muted small">{t.real}</p>
+            <ul className="region-facts small">
+              <li>{rules.waves.length} waves · {rules.checkpointsPerWave} checks per wave · code size {rules.sizes.join(" / ")}</li>
+              {rules.shop.length > 0 && <li>Shop: {rules.shop.length} tools · start with {rules.credits} credits</li>}
+            </ul>
+            {rec && <p className="small">Best: <Stars n={rec.stars} /> · {rec.best} points</p>}
+            {open
+              ? <button className="primary" onClick={start}><Icon name="play" /> {rec ? "Play again" : "Start mission"}</button>
+              : <p className="muted small"><Icon name="lock" label="locked" /> Finish {REGION_TEXT[prev].name} to open this district.</p>}
+          </section>
         </aside>
       </div>
     </div>
-  );
-}
-
-/** The missions of ONE district. Completed ones are visibly distinct (check + best score), the recommended one is marked, and a locked one says what unlocks it. */
-export function MissionList({ missions, onStart, objectiveId }: { missions: Json[]; onStart: (m: Json) => void; objectiveId?: string }) {
-  const { progress, isUnlocked, data, setNoticeText } = useGame();
-  return (
-    <ul className="mission-list">
-      {missions.map((m) => {
-        const rec = progress.completed[m.id];
-        const open = isUnlocked(m);
-        const cur = objectiveId === m.id;
-        const why = !open && data ? lockReason(progress, m, data) : [];
-        return (
-          <li key={m.id}>
-            <button className={`mission-btn ${rec ? "done" : ""} ${cur ? "current" : ""} ${open ? "" : "locked"}`} aria-disabled={!open} data-mission={m.id}
-              onClick={() => (open ? onStart(m) : setNoticeText(`${m.id} is locked. Complete ${why.join(" and ")} first.`))}>
-              <span><strong>{m.id} · {m.title}</strong><br /><span className="muted small">{m.pillar}</span></span>
-              <span className="mission-state">
-                <Difficulty d={m.difficulty} /><br />
-                <span className="small">{rec ? <span className="ok"><Icon name="check" /> completed · best {rec.best_score} <Stars n={starsOf(progress, m.id)} /></span> : open ? (cur ? <span className="warn">recommended next</span> : "available")
-                  : <span className="muted"><Icon name="lock" label="locked" /> locked: finish {why.join(", ")}</span>}</span>
-              </span>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
   );
 }

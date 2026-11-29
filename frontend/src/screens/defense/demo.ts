@@ -2,7 +2,7 @@
 // every second round with the Union-Find decoder. Nothing is hardcoded: every number in the end chart comes from this simulation.
 // `?level=easy|normal|expert` and `?seed=N` are optional.
 import { unionFind } from "../../defense/code";
-import { activeTypes, flip, newGame, resolveCheckpoint, startWave, tick, TICKS_PER_CHECKPOINT, type DefenseState, type Level } from "../../defense/game";
+import { typesOf, flip, newGame, resolveCheckpoint, startWave, tick, TICKS_PER_CHECKPOINT, type DefenseState, type Level } from "../../defense/game";
 
 export function demoGame(): DefenseState {
   const q = new URLSearchParams(window.location.search);
@@ -14,7 +14,7 @@ export function demoGame(): DefenseState {
     for (let k = 0; k < TICKS_PER_CHECKPOINT; k++) {
       s = tick(s).state;
       if (s.phase === "running" && k % 2 === 1) {
-        for (const t of activeTypes(s.wave, s.level)) {
+        for (const t of typesOf(s)) {
           const { correction } = unionFind(s.lat.graph[t], syndromeOf(s, t));
           correction.forEach((v, qb) => { if (v) s = flip(s, qb, t); });
         }

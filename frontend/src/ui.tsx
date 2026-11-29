@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import type { TrackId } from "./audio/synth";
 import { introSeen, markIntroSeen, useSettings } from "./settings";
 
-export type Overlay = "codex" | "sandbox" | "settings" | "credits" | "lab" | "defense" | null;
+export type Overlay = "codex" | "settings" | "credits" | "lab" | null;
 interface UiCtx { previewTrack: TrackId | null; setPreviewTrack: (t: TrackId | null) => void; overlay: Overlay; overlayTab: string | null; open: (o: Exclude<Overlay, null>, tab?: string) => void; close: () => void; introActive: boolean; playIntro: () => void; finishIntro: () => void }
 const Ctx = createContext<UiCtx | null>(null);
 export const useUi = (): UiCtx => { const c = useContext(Ctx); if (!c) throw new Error("useUi outside UiProvider"); return c; };

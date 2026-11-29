@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "../art";
 import { Panel } from "../components/common";
-import { safeStorage } from "../engine";
+import { safeStorage } from "../storage";
+import { useUi } from "../ui";
+import { useNav } from "../nav";
+import { starsFor, TARGETED, type MissionId, type RegionId } from "../defense/campaign";
+import { REGION_TEXT } from "../content/regions";
+import { Inventory, Shop } from "./defense/Items";
+import { Stars } from "./MapScreen";
 import { useSettings } from "../settings";
 import type { Pauli } from "../defense/code";
-import { activeTypes, changeSize, flip, newGame, resolveCheckpoint, setAssist, setLevel, setReveal, setTool, startWave, syndromes, tick, tickMs, WAVE_P, type DefenseState, type Level, type Verdict } from "../defense/game";
+import { buy, changeSize, flip, sell, useItem, newGame, resolveCheckpoint, setAssist, setLevel, setReveal, setTool, shownSyndromes, startWave, tick, tickMsOf, typesOf, WAVE_P, type DefenseState, type Level, type Verdict } from "../defense/game";
 import { Board } from "./defense/Board";
 import { BEST_KEY, DistanceChooser, Hud, SPEED, Summary, useQiskitData, VsDecoder, type Speed } from "./defense/Panels";
 import { T } from "./defense/text";
@@ -20,27 +26,34 @@ import { demoGame } from "./defense/demo";
 
 /** `?demoSummary=1` shows the end screen after a real, seeded, simulated playthrough (see ./defense/demo.ts). */
 /** `?wave=N` (1-8) starts at that wave: for presentations and for testing the later waves without playing through. */
-function startingGame(): DefenseState {
-  if (new URLSearchParams(window.location.search).get("demoSummary")) return demoGame();
-  const g = newGame();
+function startingGame(mission: MissionId = "arcade"): DefenseState {
+  if (mission === "arcade" && new URLSearchParams(window.location.search).get("demoSummary")) return demoGame();
+  const g = newGame(undefined, "normal", mission);
   const w = Number(new URLSearchParams(window.location.search).get("wave"));
-  return Number.isInteger(w) && w >= 1 && w <= WAVE_P.length ? { ...g, wave: w - 1 } : g;
+  const max = mission === "arcade" ? WAVE_P.length : g.mission.waves.length;
+  return Number.isInteger(w) && w >= 1 && w <= max ? { ...g, wave: w - 1 } : g;
 }
 
 const readBest = () => Number(safeStorage()?.getItem(BEST_KEY) ?? 0) || 0;
 
-export function Defense({ onClose }: { onClose: () => void }) {
+export function Defense({ mission = "arcade", onExit }: { mission?: MissionId; onExit: () => void }) {
   const { sfx, reducedMotion } = useSettings();
-  const [s, setS] = useState<DefenseState>(() => startingGame());
+  const { overlay } = useUi();
+  const { record, go } = useNav();
+  const onClose = onExit;
+  const region = mission === "arcade" ? null : (mission as RegionId);
+  const [s, setS] = useState<DefenseState>(() => startingGame(mission));
+  const [armed, setArmed] = useState<number | null>(null);
+  const recorded = useRef(false);
   const [paused, setPaused] = useState(false);
   const [speed, setSpeed] = useState<Speed>("normal");
   const [pending, setPending] = useState<{ next: DefenseState; verdict: Verdict } | null>(null);
   const [animStep, setAnimStep] = useState(0);
   const [autoplay, setAutoplay] = useState(true);
   const sounded = useRef<Verdict | null>(null);
-  const litOf = (g: DefenseState) => { const y = syndromes(g); return activeTypes(g.wave, g.level).reduce((a, ty) => a + y[ty].reduce((x, z) => x + z, 0), 0); };
+  const litOf = (g: DefenseState) => { const y = shownSyndromes(g); return typesOf(g).reduce((a, ty) => a + y[ty].reduce((x, z) => x + z, 0), 0); };
   const [hits, setHits] = useState<Set<number>>(new Set());
-  const [showHelp, setShowHelp] = useState(() => !new URLSearchParams(window.location.search).get("demoSummary"));
+  const [showHelp, setShowHelp] = useState(() => (mission === "arcade" || mission === "academy") && !new URLSearchParams(window.location.search).get("demoSummary"));
   const [tutorial, setTutorial] = useState(false);
   const [undo, setUndo] = useState<{ q: number; t: Pauli }[]>([]); // the player's own fixes since the last checkpoint
   const qk = useQiskitData();
@@ -48,8 +61,8 @@ export function Defense({ onClose }: { onClose: () => void }) {
 
   // the clock
   useEffect(() => {
-    if (s.phase !== "running" || paused || pending || showHelp || tutorial) return;
-    const ms = tickMs(s.wave, s.level) * SPEED[speed];
+    if (s.phase !== "running" || paused || pending || showHelp || tutorial || overlay) return;
+    const ms = tickMsOf(s) * SPEED[speed];
     const id = window.setInterval(() => {
       const before = litOf(sRef.current);
       const { state, hits: h } = tick(sRef.current);
@@ -58,7 +71,7 @@ export function Defense({ onClose }: { onClose: () => void }) {
       if (state.phase === "running" && litOf(state) > before) sfx("checkOn"); else if (h.length) sfx("tick");
     }, ms);
     return () => window.clearInterval(id);
-  }, [s.phase, s.wave, s.level, paused, pending, speed, showHelp, tutorial, sfx]);
+  }, [s.phase, s.wave, s.level, s.mission, paused, pending, speed, showHelp, tutorial, overlay, sfx]);
 
   // checkpoint: resolve, then animate the decoder
   useEffect(() => {
@@ -89,16 +102,25 @@ export function Defense({ onClose }: { onClose: () => void }) {
     if (!pending) return;
     const next = pending.next;
     if ((next.phase === "over" || next.phase === "won") && next.score > readBest()) try { safeStorage()?.setItem(BEST_KEY, String(next.score)); } catch { /* storage blocked */ }
-    setS(next); setPending(null); setHits(new Set()); setUndo([]);
-  }, [pending]);
+    if ((next.phase === "over" || next.phase === "won") && region && !recorded.current) { recorded.current = true; record(region, starsFor(next.phase === "won", next.stats.failures), next.score); }
+    setS(next); setPending(null); setHits(new Set()); setUndo([]); setArmed(null);
+  }, [pending, region, record]);
 
   const onFlip = useCallback((q: number) => {
     if (pending || sRef.current.phase !== "running") return;
+    if (armed !== null) { const n = useItem(sRef.current, armed, q); if (n !== sRef.current) { setS(n); sfx("confirm"); } setArmed(null); return; }
     const t = sRef.current.tool;
     const before = litOf(sRef.current), after = flip(sRef.current, q);
     setS(after);
     setUndo((u) => [...u, { q, t }]);
     sfx(litOf(after) < before ? "calibrated" : "click");
+  }, [pending, sfx, armed]);
+  const onUseItem = useCallback((slot: number) => {
+    const cur = sRef.current, it = cur.items[slot];
+    if (!it || pending) return;
+    if (TARGETED.includes(it)) { setArmed((a) => (a === slot ? null : slot)); sfx("select"); return; }
+    const n = useItem(cur, slot);
+    if (n !== cur) { setS(n); setArmed(null); sfx(it === "discard" ? "back" : "confirm"); if (it === "discard") setUndo([]); }
   }, [pending, sfx]);
   const onUndo = useCallback(() => {
     if (pending || sRef.current.phase !== "running") return;
@@ -117,6 +139,8 @@ export function Defense({ onClose }: { onClose: () => void }) {
       if (el?.tagName === "SELECT" || (el?.tagName === "INPUT" && el.type !== "checkbox")) return;
       const k = e.key.toLowerCase();
       if (k === "x" || k === "z") setS((cur) => setTool(cur, k.toUpperCase() as Pauli));
+      else if (k === "1" || k === "2" || k === "3") onUseItem(Number(k) - 1);
+      else if (k === "escape") setArmed(null);
       else if (k === "p") setPaused((v) => !v);
       else if (k === "u") onUndo();
       else if (pending && e.key === "ArrowLeft") { e.preventDefault(); stepBack(); }
@@ -125,21 +149,21 @@ export function Defense({ onClose }: { onClose: () => void }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [pending, animDone, continueOn, onUndo, stepBack, stepNext]);
+  }, [pending, animDone, continueOn, onUndo, onUseItem, stepBack, stepNext]);
 
-  const restart = () => { setS(startingGame()); setPending(null); setPaused(false); setHits(new Set()); setUndo([]); };
-  const synd = syndromes(s);
-  const lit = activeTypes(s.wave, s.level).reduce((a, t) => a + synd[t].reduce((x, y) => x + y, 0), 0);
+  const restart = () => { recorded.current = false; setS(startingGame(mission)); setPending(null); setPaused(false); setHits(new Set()); setUndo([]); setArmed(null); };
+  const synd = shownSyndromes(s);
+  const lit = typesOf(s).reduce((a, t) => a + synd[t].reduce((x, y) => x + y, 0), 0);
   const view = pending ? { ...s, phase: "checkpoint" as const } : s;
   const left = pending ? Object.values(pending.verdict.perType).reduce((a, x) => a + x!.leftDefects, 0) : 0;
 
   return (
     <div className="defense">
-      <div className="row def-head"><button onClick={onClose}>← Back</button><h2>{T.title}</h2>
+      <div className="row def-head"><button onClick={onClose}>← {region ? "Map" : "Back"}</button><h2>{region ? REGION_TEXT[region].name : T.title}</h2>
         <span className="spacer" />
         <button className="small ghost" onClick={() => setShowHelp(true)} aria-label={T.help.title}><Icon name="help" /></button>
       </div>
-      <p className="muted small">{T.subtitle}</p>
+      <p className="muted small">{region ? REGION_TEXT[region].chapter : T.subtitle}</p>
 
       {showHelp && (
         <Panel title={T.help.title} accent="cyan" className="def-help">
@@ -152,7 +176,16 @@ export function Defense({ onClose }: { onClose: () => void }) {
         </Panel>
       )}
 
-      {tutorial ? <Tutorial onDone={() => setTutorial(false)} reducedMotion={reducedMotion} sfx={sfx} /> : (s.phase === "over" || s.phase === "won") && !pending ? <Summary s={s} best={readBest()} onRestart={restart}><ThresholdChart s={s} qk={qk} /></Summary> : (
+      {tutorial ? <Tutorial onDone={() => setTutorial(false)} reducedMotion={reducedMotion} sfx={sfx} /> : (s.phase === "over" || s.phase === "won") && !pending ? <Summary s={s} best={readBest()} onRestart={restart}>
+          {region && (
+            <div className="def-result" role="status">
+              <p className="def-result-stars"><Stars n={starsFor(s.phase === "won", s.stats.failures)} /> {s.phase === "won" ? REGION_TEXT[region].win : "The district is not safe yet. Try again: the shop and your tools reset."}</p>
+              <p className="muted small">3 stars: no heart lost · 2 stars: one heart lost · 1 star: survived.{s.stats.discarded ? ` Rounds discarded: ${s.stats.discarded} (kept ${s.stats.checkpoints} of ${s.stats.checkpoints + s.stats.discarded}).` : ""}</p>
+              <div className="row"><button onClick={() => go({ kind: "map" })}>← Back to the map</button></div>
+            </div>
+          )}
+          <ThresholdChart s={s} qk={qk} />
+        </Summary> : (
         <div className="def-layout">
           <div className="def-board">
             <Board s={view} anim={pending ? { verdict: pending.verdict, step: animStep } : null} onFlip={onFlip} hits={reducedMotion ? new Set() : hits} reducedMotion={reducedMotion} />
@@ -182,10 +215,16 @@ export function Defense({ onClose }: { onClose: () => void }) {
             )}
           </div>
           <div className="def-side">
-            {s.phase === "setup" && !pending ? <DistanceChooser s={s} qk={qk} onLevel={(l: Level) => { sfx("select"); setS((cur) => setLevel(cur, l)); }} onStart={(d) => { sfx("confirm"); setS((cur) => startWave(cur, d)); setUndo([]); }} /> : (
+            {s.phase === "setup" && !pending ? <>
+              {region && s.wave === 0 && s.stats.checkpoints === 0 && <div className="def-newidea"><span className="chip hot">New here</span> <span>{REGION_TEXT[region].newIdea}</span></div>}
+              <DistanceChooser s={s} qk={qk} onLevel={(l: Level) => { sfx("select"); setS((cur) => setLevel(cur, l)); }} onStart={(d) => { sfx("confirm"); setS((cur) => startWave(cur, d)); setUndo([]); }} />
+              <Shop s={s} onBuy={(it) => { sfx("confirm"); setS((cur) => buy(cur, it)); }} onSell={(k) => { sfx("back"); setS((cur) => sell(cur, k)); }} />
+            </> : (
               <Hud s={s} wave={pending?.verdict.wave ?? s.wave} checkpoint={pending?.verdict.checkpoint ?? s.checkpoint} lit={lit} paused={paused} speed={speed} canUndo={undo.length > 0}
                 onPause={() => setPaused((v) => !v)} onUndo={onUndo} onChangeSize={onChangeSize} onTool={(t) => setS((cur) => setTool(cur, t))}
-                onAssist={(v) => setS((cur) => setAssist(cur, v))} onReveal={(v) => setS((cur) => setReveal(cur, v))} onSpeed={setSpeed} />
+                onAssist={(v) => setS((cur) => setAssist(cur, v))} onReveal={(v) => setS((cur) => setReveal(cur, v))} onSpeed={setSpeed}>
+                <Inventory s={s} armed={armed} onUse={onUseItem} />
+              </Hud>
             )}
             <VsDecoder s={pending?.next ?? s} />
           </div>

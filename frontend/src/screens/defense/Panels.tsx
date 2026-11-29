@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Icon } from "../../art";
 import { Metric, Panel } from "../../components/common";
 import { logicalFailureRate, type Pauli } from "../../defense/code";
-import { activeTypes, CHECKPOINTS_PER_WAVE, changeSizeCost, DISTANCES, LEVEL_NAMES, LEVELS, START_SHIELDS, TICKS_PER_CHECKPOINT, waveP, WAVE_P, type DefenseState, type Level } from "../../defense/game";
+import { changeSizeCost, checkpointsOf, LEVEL_NAMES, pOf, phaseWaveOf, TICKS_PER_CHECKPOINT, typesOf, waveCount, type DefenseState, type Level } from "../../defense/game";
 import { T } from "./text";
 import { T2 } from "./text2";
 
@@ -26,9 +26,9 @@ export function useQiskitData(): QiskitData | null {
 }
 
 /** failure chance of one checkpoint for distance d at the wave's noise: Qiskit Aer measurement if available, else a live estimate */
-export function riskRows(qk: QiskitData | null, wave: number, level: Level = "normal") {
-  const p = waveP(wave, level), two = activeTypes(wave, level).length === 2;
-  return DISTANCES.map((d) => {
+export function riskRows(qk: QiskitData | null, s: Pick<DefenseState, "mission" | "wave" | "level">) {
+  const p = pOf(s), two = typesOf(s).length === 2, level = s.level;
+  return s.mission.sizes.map((d) => {
     const q = qk?.points.find((x) => x.d === d && Math.abs(x.p - p) < 1e-9);
     const one = q ? q.rate : logicalFailureRate(d, p, 3000, 1000 + d).rate;
     return { d, risk: two ? 1 - (1 - one) * (1 - one) : one, src: q ? T.chooser.srcQiskit(q.shots) : level === "normal" ? T.chooser.srcLive : T2.level.srcLiveLevel };
@@ -36,14 +36,14 @@ export function riskRows(qk: QiskitData | null, wave: number, level: Level = "no
 }
 
 export function DistanceChooser({ s, onStart, onLevel, qk }: { s: DefenseState; onStart: (d: number) => void; onLevel?: (l: Level) => void; qk: QiskitData | null }) {
-  const p = waveP(s.wave, s.level);
-  const two = activeTypes(s.wave, s.level).length === 2;
-  const rows = useMemo(() => riskRows(qk, s.wave, s.level), [qk, s.wave, s.level]);
-  const canPickLevel = !!onLevel && s.stats.checkpoints === 0 && s.checkpoint === 0;
+  const p = pOf(s);
+  const two = typesOf(s).length === 2;
+  const rows = useMemo(() => riskRows(qk, s), [qk, s.mission, s.wave, s.level]);
+  const canPickLevel = !!onLevel && s.mission.levels && s.stats.checkpoints === 0 && s.checkpoint === 0;
   const best = rows.reduce((a, b) => (b.risk < a.risk ? b : a));
   const bare = two ? 1 - (1 - p) * (1 - p) : p;
   return (
-    <Panel title={`${T.hud.wave(s.wave + 1, WAVE_P.length)} · ${T2.level.names[s.level]}`} accent="purple">
+    <Panel title={s.mission.levels ? `${T.hud.wave(s.wave + 1, waveCount(s))} · ${T2.level.names[s.level]}` : T.hud.wave(s.wave + 1, waveCount(s))} accent="purple">
       {canPickLevel && (
         <div className="def-levels" role="radiogroup" aria-label={T2.level.head}>
           {LEVEL_NAMES.map((l) => (
@@ -54,7 +54,7 @@ export function DistanceChooser({ s, onStart, onLevel, qk }: { s: DefenseState; 
         </div>
       )}
       <p>{T.chooser.noise(pct(p), two)}</p>
-      {s.wave === LEVELS[s.level].phaseWave && <p className="def-alert"><Icon name="warn" /> {T.chooser.phaseArrive}</p>}
+      {s.wave === phaseWaveOf(s) && <p className="def-alert"><Icon name="warn" /> {T.chooser.phaseArrive}</p>}
       <p className="small">{T.chooser.pick}</p>
       <p className="muted small">{T.chooser.riskHead}</p>
       <div className="def-cards">
@@ -69,28 +69,28 @@ export function DistanceChooser({ s, onStart, onLevel, qk }: { s: DefenseState; 
         ))}
       </div>
       <p className="small">{T.chooser.unprotected(pct(bare, 1))}{best.risk >= bare ? ` ${T.chooser.noCodeHelps}` : ""}</p>
-      {rows[2].risk > rows[0].risk && <p className="def-alert"><Icon name="warn" /> {T.chooser.worse}</p>}
+      {rows.length > 1 && rows[rows.length - 1].risk > rows[0].risk && <p className="def-alert"><Icon name="warn" /> {T.chooser.worse}</p>}
     </Panel>
   );
 }
 
-export function Hearts({ n }: { n: number }) {
-  return <span aria-label={`${n} ${T.hud.hearts}`}>{"♥".repeat(Math.max(0, n))}<span className="muted">{"♡".repeat(Math.max(0, START_SHIELDS - n))}</span></span>;
+export function Hearts({ n, max = 3 }: { n: number; max?: number }) {
+  return <span aria-label={`${n} ${T.hud.hearts}`}>{"♥".repeat(Math.max(0, n))}<span className="muted">{"♡".repeat(Math.max(0, max - n))}</span></span>;
 }
 
 export function Hud({ s, wave, checkpoint, lit, paused, speed, canUndo, children, onPause, onUndo, onChangeSize, onTool, onAssist, onReveal, onSpeed }: {
   s: DefenseState; wave: number; checkpoint: number; lit: number; paused: boolean; speed: Speed; canUndo: boolean; children?: ReactNode;
   onPause: () => void; onUndo: () => void; onChangeSize: () => void; onTool: (t: Pauli) => void; onAssist: (v: boolean) => void; onReveal: (v: boolean) => void; onSpeed: (v: Speed) => void;
 }) {
-  const types = activeTypes(s.wave, s.level);
+  const types = typesOf(s);
   const cost = changeSizeCost(s);
   const running = s.phase === "running";
   return (
-    <Panel title={`${T.hud.wave(wave + 1, WAVE_P.length)} · ${T.hud.round(checkpoint + 1, CHECKPOINTS_PER_WAVE)} · ${T2.level.names[s.level]}`} accent="purple">
+    <Panel title={`${T.hud.wave(wave + 1, waveCount(s))} · ${T.hud.round(checkpoint + 1, checkpointsOf(s))}${s.mission.levels ? ` · ${T2.level.names[s.level]}` : ""}`} accent="purple">
       <div className="metrics two">
-        <Metric label={T.hud.hearts} value={<Hearts n={s.shields} />} tone={s.shields <= 1 ? "bad" : undefined} />
+        <Metric label={T.hud.hearts} value={<Hearts n={s.shields} max={s.mission.shields} />} tone={s.shields <= 1 ? "bad" : undefined} />
         <Metric label={T.hud.score} value={s.score} />
-        <Metric label={T.hud.noise} value={pct(waveP(s.wave, s.level))} />
+        <Metric label={T.hud.noise} value={pct(pOf(s))} />
         <Metric label={T.hud.lights} value={lit} tone={lit > 0 ? "warn" : "good"} />
       </div>
       {s.streak > 0 && <p className="def-streak" aria-label={T.hud.streak}>★ {T.hud.streak}: ×{s.streak}</p>}
@@ -146,7 +146,7 @@ export function Summary({ s, best, onRestart, children }: { s: DefenseState; bes
       <div className="metrics four">
         <Metric label={T.summary.score} value={s.score} />
         <Metric label={T.summary.best} value={Math.max(best, s.score)} />
-        <Metric label={T.summary.waves} value={`${s.wave + 1} / ${WAVE_P.length}`} />
+        <Metric label={T.summary.waves} value={`${s.wave + 1} / ${waveCount(s)}`} />
         <Metric label={T.summary.checks} value={s.stats.checkpoints} />
       </div>
       {children}

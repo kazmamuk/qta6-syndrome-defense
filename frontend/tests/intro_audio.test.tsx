@@ -10,8 +10,7 @@ import { midi } from "../src/audio/voices";
 import { FakeCtx } from "./webaudio_mock";
 import { WARM_TIMEOUT_MS, warmLazyModules } from "./warm";
 
-const data = JSON.parse(readFileSync(resolve(process.cwd(), "public/data/campaign.json"), "utf8"));
-const boot = () => render(<App initialData={data} />);
+const boot = () => render(<App />);
 // The opening starts with the 5 s studio logo, which has no buttons. These tests run the animation clock (not the other timers) so that they can move past it.
 const pastStudio = async (extra = 0.3) => { await act(async () => { await vi.advanceTimersByTimeAsync((STUDIO_SECONDS + extra) * 1000); }); };
 const introDialog = () => screen.queryByRole("dialog", { name: /Opening sequence/ });
@@ -151,7 +150,7 @@ describe("sound toggle", () => {
     const applied: boolean[] = [];
     const orig = SynthAudio.prototype.apply;
     vi.spyOn(SynthAudio.prototype, "apply").mockImplementation(function (this: SynthAudio, s) { applied.push(s.muted); return orig.call(this, s); });
-    render(<App initialData={data} skipIntro />);
+    render(<App skipIntro />);
     await act(async () => { fireEvent.click(screen.getByRole("switch", { name: "Sound effects and music" })); });
     await waitFor(() => expect(ctx?.state).toBe("running")); // the unlock has finished (event, not a sleep) ...
     await act(async () => { await Promise.resolve(); }); // ... and the continuation that re-applies the settings has run

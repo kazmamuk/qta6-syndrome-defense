@@ -1,52 +1,45 @@
 import { useEffect, useState } from "react";
 import { CityBackdrop, Icon, Logo } from "../art";
 import { ConfirmDialog } from "../components/common";
-import { levelInfo, totalXp } from "../progression";
+import { nextRegion, totalStars, useNav } from "../nav";
 import { useSettings } from "../settings";
-import { useGame } from "../store";
 import { useUi } from "../ui";
 import { warmOverlays } from "./lazy";
 
-/** Title screen. One dominant action; the campaign state is one short line; no installation text and no disclaimers in the way of playing. */
+/** Title screen. One dominant action (the campaign); Endless mode, the Quick Demo and the Circuit Lab below it. */
 export function MainMenu() {
-  const { go, progress, resetCampaign, data, startDemo } = useGame();
+  const { go, progress, resetCampaign } = useNav();
   const { open } = useUi();
   const { sfx } = useSettings();
-  const xp = totalXp(data, progress), lvl = levelInfo(xp);
   const [confirmNew, setConfirmNew] = useState(false);
   useEffect(() => { warmOverlays(); }, []);
-  const done = Object.keys(progress.completed).length;
-  const hasSave = done > 0 || Object.keys(progress.failures).length > 0;
-  const total = data?.missions.length ?? 29;
-  const toMap = () => { sfx("confirm"); go("district_selection"); };
-  const newGame = () => { setConfirmNew(false); resetCampaign(); go("district_selection"); };
+  const stars = totalStars(progress);
+  const hasSave = stars > 0;
+  const done = nextRegion(progress) === null && hasSave;
+  const toMap = () => { sfx("confirm"); go({ kind: "map" }); };
   return (
     <div className="menu-wrap">
       <CityBackdrop />
       <div className="menu-panel">
         <Logo className="logo" />
-        <div className="sub" aria-hidden="true">QUANTUM CRISIS</div>
+        <div className="sub" aria-hidden="true">SYNDROME DEFENSE</div>
         <nav className="menu-list" aria-label="Main menu">
-          {hasSave
-            ? <button className="primary" onClick={toMap}><Icon name="play" /> Continue</button>
-            : <button className="primary" onClick={toMap}><Icon name="play" /> Play</button>}
-          <button className="demo def-menu" onClick={() => { sfx("confirm"); open("defense"); }}><Icon name="chip" /> Syndrome Defense <small>NEW · real-time decoding vs Union-Find</small></button>
-          <button className="demo" onClick={() => { sfx("confirm"); startDemo(); }}><Icon name="star" /> Quick Demo <small>6 missions, guided</small></button>
+          <button className="primary" onClick={toMap}><Icon name="play" /> {hasSave ? "Continue campaign" : "Play campaign"}</button>
+          <button className="demo" onClick={() => { sfx("confirm"); go({ kind: "demo" }); }}><Icon name="star" /> Quick Demo <small>3-minute guided tour</small></button>
+          <button className="demo def-menu" onClick={() => { sfx("confirm"); go({ kind: "play", mission: "arcade" }); }}><Icon name="chip" /> Endless mode <small>8 waves, Easy / Normal / Expert</small></button>
           {hasSave && <button onClick={() => setConfirmNew(true)}><Icon name="reset" /> New campaign</button>}
           <button onClick={() => open("lab")}><Icon name="chip" /> Circuit Lab <small>drag gates, see the qubits</small></button>
-          <button onClick={() => open("sandbox")}><Icon name="flask" /> Sandbox</button>
           <button onClick={() => open("settings")}><Icon name="settings" /> Settings</button>
         </nav>
-        <p className="menu-foot muted" role="status">{done} / {total} missions completed{hasSave && data ? ` · Level ${lvl.level} ${lvl.title} · ${xp} XP` : ""}</p>
+        <p className="menu-foot muted" role="status">{done ? "Campaign complete" : `${stars} / 18 stars`}</p>
         <nav className="menu-secondary" aria-label="More">
           <button className="link" onClick={() => open("codex")}>Quantum Codex</button>
-          <button className="link" onClick={() => open("codex", "research")}>Research and benchmarks</button>
           <button className="link" onClick={() => open("credits")}>Credits</button>
         </nav>
       </div>
       {confirmNew && (
-        <ConfirmDialog title="Start a new campaign?" danger confirm="Erase progress and start" onCancel={() => setConfirmNew(false)} onConfirm={newGame}
-          body={<p>This replaces your saved campaign ({done} completed missions). Your settings and Quick Demo progress are kept.</p>} />
+        <ConfirmDialog title="Start a new campaign?" danger confirm="Erase progress and start" onCancel={() => setConfirmNew(false)} onConfirm={() => { setConfirmNew(false); resetCampaign(); go({ kind: "map" }); }}
+          body={<p>This erases your stars and best scores ({stars} stars). Your settings are kept.</p>} />
       )}
     </div>
   );

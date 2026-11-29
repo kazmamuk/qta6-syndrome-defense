@@ -7,9 +7,8 @@ import App from "../src/App";
 import { gridToOps } from "../src/screens/CircuitLab";
 import { WARM_TIMEOUT_MS, warmLazyModules } from "./warm";
 beforeAll(async () => { await warmLazyModules(); }, WARM_TIMEOUT_MS);
-const data = JSON.parse(readFileSync(resolve(process.cwd(), "public/data/campaign.json"), "utf8"));
 const openLab = async () => {
-  render(<App initialData={data} skipIntro />);
+  render(<App skipIntro />);
   fireEvent.click(screen.getByRole("button", { name: /Circuit Lab/ }));
   await screen.findByRole("heading", { name: "Circuit Lab" });
 };

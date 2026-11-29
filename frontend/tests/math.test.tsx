@@ -6,10 +6,10 @@ import { describe, expect, it } from "vitest";
 import katex from "katex";
 import { DisplayMath, EquationBlock, InlineMath, ScientificText, loadKatex, splitMath } from "../src/math";
 import { baseOptions, mathErrors, renderTex } from "../src/math/katex";
-import { KIND_MATH, MISSION_NARRATIVE, N1_STAGES, ENDINGS, WORLD } from "../src/content/narrative";
-import { correctionFeedback } from "../src/store";
+import { WORLD } from "../src/content/narrative";
+import { REGION_TEXT } from "../src/content/regions";
 
-const data = JSON.parse(readFileSync(resolve(process.cwd(), "public/data/campaign.json"), "utf8"));
+const data = { glossary: JSON.parse(readFileSync(resolve(process.cwd(), "src/content/glossary.json"), "utf8")) };
 const CONTROL = /[\x00-\x08\x0b-\x1f\x7f]/;
 
 describe("splitMath", () => {
@@ -124,10 +124,7 @@ describe("shipped content audit", () => {
   const hits: Hit[] = [];
   collect(data, "", hits);
   const narrative: Hit[] = [];
-  for (const [id, n] of Object.entries(MISSION_NARRATIVE)) for (const [k, v] of Object.entries(n)) if (typeof v === "string") narrative.push({ path: `narrative/${id}/${k}`, text: v });
-  for (const [k, v] of Object.entries(KIND_MATH)) narrative.push({ path: `KIND_MATH/${k}`, text: v });
-  N1_STAGES.forEach((s) => narrative.push({ path: `N1/${s.id}`, text: s.text }));
-  Object.entries(ENDINGS).forEach(([k, v]) => narrative.push({ path: `ENDINGS/${k}`, text: v }));
+  for (const [id, n] of Object.entries(REGION_TEXT)) for (const [k, v] of Object.entries(n)) if (typeof v === "string") narrative.push({ path: `region/${id}/${k}`, text: v });
   Object.entries(WORLD).forEach(([k, v]) => typeof v === "string" && narrative.push({ path: `WORLD/${k}`, text: v }));
   const all = [...hits, ...narrative];
 
@@ -178,19 +175,7 @@ describe("shipped content audit", () => {
     expect(leaks).toEqual([]);
   });
 
-  it("the old wrong Richardson statement is gone and the numbers shown match the engine", () => {
-    const txt = all.map((h) => h.text).join("\n");
-    expect(txt).not.toContain("5 for scales 1,3");
-    expect(txt).not.toContain("19 for 1,3,5");
-    expect(txt).toContain("\\tfrac{167}{32}");
-  });
 
-  it("client-side feedback (store.tsx) is valid LaTeX and matches the Python wording", () => {
-    const fb = correctionFeedback({ valid: true, logically_correct: true, clears_syndrome: true, path_cost: 1, mwpm_cost: 1, mwpm_logical_correct: true });
-    for (const p of splitMath(fb.math)) if (p.kind !== "text") expect(() => katex.renderToString(p.value, baseOptions(false, "error"))).not.toThrow();
-    const py = data.missions.find((m: { kind: string }) => m.kind === "decoding");
-    expect(py).toBeTruthy();
-  });
 
   it("writes measured counts when asked (used for docs/phase5_math_rendering_audit.md)", () => {
     const out = process.env.QTA6_MATH_AUDIT_OUT;
