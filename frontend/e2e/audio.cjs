@@ -8,7 +8,7 @@ const path = require("path");
 
 (async () => {
   const base = process.argv[2] || "http://127.0.0.1:4173/";
-  const outJson = process.argv[3] || path.resolve(__dirname, `../../results/phase5/audio_lifecycle_${browsers.name}.json`);
+  const outJson = process.argv[3] || path.resolve(__dirname, `../../results/e2e/audio_lifecycle_${browsers.name}.json`);
   const browser = await browsers.launch(browsers.name === "chromium" ? { args: ["--autoplay-policy=no-user-gesture-required"] } : {});
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
@@ -84,7 +84,7 @@ const path = require("path");
   const u0 = await created(); await page.waitForTimeout(7000); // the first bars of a track are a sustained pad, so look over several bars
   res.resumed_after_unmute = (await created()) > u0;
   // navigate: the track changes with the screen without duplicating (live voices stay bounded)
-  await page.getByRole("button", { name: /^Play$/ }).click();
+  await page.getByRole("button", { name: /^Play campaign|^Continue campaign/ }).click();
   let maxLive = 0;
   for (let i = 0; i < 12; i++) { await page.waitForTimeout(500); maxLive = Math.max(maxLive, await live()); }
   res.max_live_voices_in_12_samples = maxLive;

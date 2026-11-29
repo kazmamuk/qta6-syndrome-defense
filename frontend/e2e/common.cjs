@@ -1,17 +1,21 @@
-// Shared helpers for the Phase 5 browser audits.
-const fs = require("fs");
-const path = require("path");
-const loadData = () => JSON.parse(fs.readFileSync(path.resolve(__dirname, "../public/data/campaign.json"), "utf8"));
-const fullSave = (data, ids = "all") => JSON.stringify({ schema: "qta6.save/2", failures: {}, difficulty: "beginner", tutorial_done: true,
-  completed: Object.fromEntries((ids === "all" ? data.missions.map((m) => m.id) : ids).map((id) => [id, { best_score: 50, attempts: 1 }])) });
-/** From the menu (campaign save present): Continue, open the mission's district, open the mission and begin it. */
-async function openMission(page, data, id, { begin = true } = {}) {
-  await page.getByRole("button", { name: /^Continue$/ }).click();
-  const m = data.missions.find((x) => x.id === id), d = data.districts.find((x) => x.id === m.district);
-  await page.getByRole("tab", { name: new RegExp(`^${d.name}`) }).click();
-  await page.locator(`[data-mission="${id}"]`).click();
-  if (begin) await page.getByRole("button", { name: /Begin mission/ }).click();
-}
+// Shared helpers for the browser audits. Every script takes the base URL as its first argument (default http://127.0.0.1:4173/, `vite preview`).
+const BASE_DEFAULT = "http://127.0.0.1:4173/";
+const baseUrl = () => process.argv[2] && /^https?:/.test(process.argv[2]) ? process.argv[2] : (process.env.QTA6_BASE || BASE_DEFAULT);
+
+/** Campaign save with five districts played, so every district (including the last one) is open. */
+const UNLOCKED_CAMPAIGN = JSON.stringify({ regions: { academy: { stars: 3, best: 1 }, neon_labs: { stars: 2, best: 1 }, sunset_bay: { stars: 1, best: 1 }, quantum_core: { stars: 3, best: 1 }, circuit_harbor: { stars: 3, best: 1 } }, storySeen: {} });
+const REGIONS = ["academy", "neon_labs", "sunset_bay", "quantum_core", "circuit_harbor", "nexus_central"];
+
+/** Storage set before the first script runs: skips the opening (settings.introAuto = "skip" and the session flag), sound off, optional campaign save and settings. */
+const initStorage = ({ campaign = null, settings = {} } = {}) => ([c, s]) => {
+  try {
+    sessionStorage.setItem("qta6.intro.seen", "1");
+    localStorage.setItem("qta6.settings", JSON.stringify({ muted: true, introAuto: "skip", ...s }));
+    if (c) localStorage.setItem("qta6.campaign.v2", c);
+  } catch { /* storage blocked */ }
+};
+const addStorage = (page, opts = {}) => page.addInitScript(initStorage(opts), [opts.campaign || null, opts.settings || {}]);
+
 // Firefox reports "downloadable font: glyf: Glyph bbox was incorrect; adjusting" for the bundled Rajdhani woff2 (a metadata nit inside the
 // third-party OFL font file, repaired by the browser's font sanitizer). They are counted, not treated as application errors.
 const fontNotes = { count: 0 };
@@ -23,12 +27,8 @@ const attachIssues = (page, issues) => {
   page.on("pageerror", (e) => issues.push(`pageerror: ${e}`));
 };
 
-/** `page.goto(base)` that survives one rare engine error of the WebKit build used by Playwright: a navigation to the SAME url, started while the previous
- *  page still has requests in flight (cancelled chunk loads), now and then fails with "page.goto: WebKit encountered an internal error" on the main
- *  document request and leaves a blank page. It was seen on the previous release commit as well (one run in three), always in the audits that re-navigate
- *  to the start page hundreds of times, and never in isolated stress runs, so it is an engine/automation flake and not caused by a recent change.
- *  The helper waits for the application to mount and otherwise navigates again, at most twice. Every retry is recorded in \`blankPageRetries\` with the
- *  failed requests and written into the audit result, so it is visible and cannot hide a real defect: a page that stays blank still fails the audit. */
+/** `page.goto(base)` that survives one rare engine error of the WebKit build used by Playwright (blank page after a same-URL navigation). Retries are
+ *  recorded in `blankPageRetries` so they stay visible; a page that stays blank still fails. */
 const blankPageRetries = [];
 const gotoApp = async (page, base) => {
   for (let attempt = 0; ; attempt++) {
@@ -42,4 +42,29 @@ const gotoApp = async (page, base) => {
     }
   }
 };
-module.exports = { loadData, fullSave, openMission, attachIssues, fontNotes, gotoApp, blankPageRetries };
+
+/** From the main menu: open the campaign map, pick a district tab (0..5) and start it. Resolves when the game screen shows its heading. */
+const startRegion = async (page, index) => {
+  await page.getByRole("button", { name: /^(Play|Continue) campaign/ }).click();
+  await page.getByRole("tab", { name: new RegExp(`^${index + 1}\.`) }).click();
+  await page.getByRole("button", { name: /^(Start mission|Play again)/ }).click();
+  await page.locator(".defense").waitFor();
+};
+/** Dismisses the help panel of Endless mode / the first district if it is showing. */
+const dismissHelp = async (page) => { const b = page.getByRole("button", { name: "Let's go" }); if (await b.count()) await b.first().click(); };
+
+/** The screens shared by the a11y / responsive audits. Each `run(page)` starts from the main menu (campaign save present) and leaves the page in that state. */
+const SCENES = [
+  ["main menu", async (p) => { await p.getByRole("button", { name: /^Quick Demo/ }).waitFor(); }],
+  ["city map", async (p) => { await p.getByRole("button", { name: /^Continue campaign/ }).click(); await p.getByRole("tab").first().waitFor(); }],
+  ["district setup (size chooser)", async (p) => { await startRegion(p, 1); await dismissHelp(p); await p.locator(".def-card").first().waitFor(); }],
+  ["district running", async (p) => { await startRegion(p, 1); await dismissHelp(p); await p.locator(".def-card").first().click(); await p.locator(".def-lattice, .def-board, g.def-q").first().waitFor(); await p.waitForTimeout(500); }],
+  ["endless help", async (p) => { await p.getByRole("button", { name: /^Endless mode/ }).click(); await p.getByRole("button", { name: "Let's go" }).waitFor(); }],
+  ["endless chooser", async (p) => { await p.getByRole("button", { name: /^Endless mode/ }).click(); await dismissHelp(p); await p.locator(".def-card").first().waitFor(); }],
+  ["codex", async (p) => { await p.getByRole("button", { name: "Quantum Codex", exact: true }).click(); await p.getByRole("tab", { name: "Concepts" }).waitFor(); await p.waitForSelector(".katex", { state: "attached" }).catch(() => {}); }],
+  ["settings", async (p) => { await p.getByRole("button", { name: /^Settings/ }).first().click(); await p.getByRole("heading", { name: "Settings", level: 2 }).waitFor(); }],
+  ["credits", async (p) => { await p.getByRole("button", { name: "Credits", exact: true }).click(); await p.getByRole("heading", { name: "Credits", level: 2 }).waitFor(); }],
+  ["circuit lab", async (p) => { await p.getByRole("button", { name: /^Circuit Lab/ }).click(); await p.getByRole("heading", { name: /Circuit Lab/ }).first().waitFor(); }],
+  ["quick demo", async (p) => { await p.getByRole("button", { name: /^Quick Demo/ }).click(); await p.getByRole("heading", { name: "Quick Demo", level: 2 }).waitFor(); }],
+];
+module.exports = { SCENES, baseUrl, UNLOCKED_CAMPAIGN, REGIONS, addStorage, attachIssues, fontNotes, gotoApp, blankPageRetries, startRegion, dismissHelp };

@@ -7,7 +7,8 @@ const RES = path.resolve(__dirname, "../../results/e2e");
 const SHOTS = path.join(RES, "defense");
 fs.mkdirSync(SHOTS, { recursive: true });
 
-const base = process.argv[2] || "http://127.0.0.1:4183/";
+const { baseUrl, addStorage } = require("./common.cjs");
+const base = baseUrl();
 const checks = [], issues = [];
 const record = (name, ok, detail) => { checks.push({ name, ok: !!ok, ...(detail !== undefined ? { detail } : {}) }); if (!ok) console.error("FAIL", name, (JSON.stringify(detail) || "").slice(0, 600)); };
 
@@ -71,9 +72,9 @@ async function start(browser, vp, url) {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => issues.push(`pageerror: ${e}`));
   page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !/Failed to load resource|downloadable font/.test(m.text())) issues.push(`console ${m.type()}: ${m.text()}`); });
-  await page.goto(url); await page.waitForTimeout(800);
-  await page.keyboard.press("Escape"); await page.mouse.click(5, 5); await page.waitForTimeout(500);
-  await page.getByRole("button", { name: /Syndrome Defense/ }).click();
+  await addStorage(page, {});
+  await page.goto(url); await page.waitForSelector("nav[aria-label='Main menu']");
+  await page.getByRole("button", { name: /^Endless mode/ }).click();
   await page.getByRole("button", { name: "Let's go" }).click();
   return { ctx, page };
 }

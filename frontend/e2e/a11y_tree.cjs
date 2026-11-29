@@ -5,19 +5,18 @@
 const fs = require("fs");
 const path = require("path");
 const browsers = require("./browsers.cjs");
-const { loadData, fullSave, openMission, attachIssues } = require("./common.cjs");
+const { baseUrl, UNLOCKED_CAMPAIGN, SCENES, addStorage, gotoApp, attachIssues } = require("./common.cjs");
 
 (async () => {
-  const base = process.argv[2] || "http://127.0.0.1:4173/";
-  const outJson = process.argv[3] || path.resolve(__dirname, `../../results/phase5/a11y_tree_${browsers.name}.json`);
-  const data = loadData();
+  const base = baseUrl();
+  const outJson = process.argv[3] || path.resolve(__dirname, `../../results/e2e/a11y_tree_${browsers.name}.json`);
   const browser = await browsers.launch();
   const issues = [], rows = [];
   const newPage = async (vp, large = false) => {
     const ctx = await browser.newContext({ viewport: vp, hasTouch: vp.width <= 1024 });
     const page = await ctx.newPage();
     attachIssues(page, issues);
-    await page.addInitScript(([s, large]) => { sessionStorage.setItem("qta6.intro.seen", "1"); localStorage.setItem("qta6.save", s); if (large) localStorage.setItem("qta6.settings", JSON.stringify({ text: "large", muted: true })); }, [fullSave(data), large]);
+    await addStorage(page, { campaign: UNLOCKED_CAMPAIGN, settings: large ? { text: "large" } : {} });
     return page;
   };
   const structure = (page) => page.evaluate(() => {
@@ -43,26 +42,16 @@ const { loadData, fullSave, openMission, attachIssues } = require("./common.cjs"
   const record = async (page, label, vp, extra = {}) => { rows.push({ label, viewport: `${vp.width}x${vp.height}`, ...(await structure(page)), ...extra }); };
 
   for (const [vpName, vp, large] of [["desktop", { width: 1280, height: 800 }, false], ["phone", { width: 390, height: 844 }, false], ["phone, enlarged text", { width: 390, height: 844 }, true]]) {
-    const page = await newPage(vp, large);
-    await page.goto(base);
-    await record(page, `${vpName}: main menu`, vp, { focus: await focusStyle(page) });
-    await page.getByRole("button", { name: /^Continue$/ }).click();
-    await record(page, `${vpName}: map`, vp);
-    await openMission(page, data, "D1", { begin: false }).catch(async () => { await page.getByRole("tab", { name: /Neon Labs/ }).click(); await page.locator('[data-mission="D1"]').click(); });
-    await record(page, `${vpName}: briefing`, vp);
-    await page.getByRole("button", { name: /Begin mission/ }).click(); await page.locator(".hud").waitFor();
-    await record(page, `${vpName}: detection workspace`, vp);
-    await page.getByRole("button", { name: /Hint/ }).click();
-    await record(page, `${vpName}: hint dialog`, vp, { dialogOpen: await page.getByRole("dialog").count() });
-    await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: /Exit/ }).click();
-    await page.goto(base); await page.getByRole("button", { name: "Settings", exact: true }).click(); await page.getByRole("heading", { name: "Settings", level: 2 }).waitFor();
-    await record(page, `${vpName}: settings`, vp);
-    await page.goto(base); await page.getByRole("button", { name: "Quantum Codex", exact: true }).click(); await page.waitForSelector(".katex", { state: "attached" });
-    await record(page, `${vpName}: codex`, vp, { mathml: await page.locator(".katex-mathml math").count() });
-    // accessibility-tree snapshot of the main menu, for inspection
-    if (vpName === "desktop") { await page.goto(base); fs.mkdirSync(path.dirname(outJson), { recursive: true }); fs.writeFileSync(path.join(path.dirname(outJson), `a11y_tree_snapshot_menu_${browsers.name}.txt`), await page.locator("body").ariaSnapshot()); }
-    await page.context().close();
+    const scenes = SCENES.filter(([n]) => ["main menu", "city map", "district setup (size chooser)", "district running", "endless chooser", "settings", "codex", "credits", "circuit lab"].includes(n));
+    for (const [name, run] of scenes) {
+      const page = await newPage(vp, large);
+      await gotoApp(page, base);
+      try { await run(page); } catch (e) { issues.push(`${vpName}: ${name}: ${String(e).split(String.fromCharCode(10))[0]}`); await page.context().close(); continue; }
+      await record(page, `${vpName}: ${name}`, vp, name === "main menu" ? { focus: await focusStyle(page) } : {});
+      // accessibility-tree snapshot of the main menu, for inspection
+      if (vpName === "desktop" && name === "main menu") { fs.mkdirSync(path.dirname(outJson), { recursive: true }); fs.writeFileSync(path.join(path.dirname(outJson), `a11y_tree_snapshot_menu_${browsers.name}.txt`), await page.locator("body").ariaSnapshot()); }
+      await page.context().close();
+    }
   }
   const bad = rows.filter((r) => r.main !== 1 || r.h1 < 1 || r.unnamedControls || r.dialogsUnnamed || r.duplicateIds || r.pageOverflow > 0);
   const out = { browser: browsers.name, version: browser.version(), screens: rows.length, problems: bad.length, issues, rows };

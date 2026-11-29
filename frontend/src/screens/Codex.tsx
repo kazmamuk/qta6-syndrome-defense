@@ -12,16 +12,14 @@ import { useNav } from "../nav";
 const DOCS: [string, string][] = [
   ["research/02_quantum_foundations.md", "Quantum foundations"], ["research/03_error_detection.md", "Error detection (spacetime checks)"], ["research/04_error_mitigation.md", "Error mitigation"],
   ["research/05_error_correction.md", "Error correction"], ["research/06_surface_code_decoders.md", "Surface-code decoders"], ["research/07_quantum_noise_models.md", "Noise models"],
-  ["research/12_optimization_strategies.md", "Optimization strategies"], ["research/13_benchmarking_framework.md", "Benchmarking"], ["docs/scientific_engine.md", "What the engine implements"],
-  ["docs/research_corrections.md", "Corrections found during implementation"], ["docs/known_limitations.md", "Known limitations"], ["docs/benchmark_results.md", "Benchmark results"],
+  ["docs/defense_mode_validation.md", "How Syndrome Defense was validated"],
 ];
 
 const DISTINCTIONS: [string, string][] = [
-  ["Mitigation is not correction", "Error mitigation improves an estimate of an observable from many noisy runs; it does not repair the quantum state. Error correction protects the state itself, at the cost of extra qubits."],
+  ["Mitigation is not correction", "Error mitigation (for example discarding suspicious rounds or measuring again) improves what you read out; it does not repair the quantum state. Error correction protects the state itself, at the cost of extra qubits."],
   ["A quiet syndrome is not a saved qubit", "A correction can clear every alarm and still flip the logical qubit if it differs from the true error by a logical operator."],
-  ["Conditional fidelity is not success rate", "Post-selected fidelity describes only the shots you kept. Always read it together with the acceptance probability and the shots you paid for."],
-  ["Compare like with like", "Mitigation strategies are compared on the same total number of shots, including calibration and pilot shots."],
-  ["A noise model is a model", "Every noise profile in the game is a synthetic scenario. The manual decoder uses the code-capacity and phenomenological models; the Distance Decision mission uses a full circuit-level model."],
+  ["A light is not always an error", "A readout error makes a check report a light that is not there. Real errors stay lit in the next round; fake lights usually do not."],
+  ["A noise model is a model", "Every noise in the game is a synthetic scenario: independent errors, readout glitches, cosmic-ray bursts, a hot qubit and leakage. Real devices mix all of these in ways that change from day to day."],
 ];
 
 type Tab = "concepts" | "research" | "cast";

@@ -3,9 +3,9 @@ import { REPO_OWNER, REPO_URL, STUDIO_NAME, TEAM_MEMBERS } from "../config";
 import { WORLD } from "../content/narrative";
 
 const LIBS: [string, string, string][] = [
-  ["Qiskit", "Apache-2.0", "circuits, transpilation"], ["Qiskit Aer", "Apache-2.0", "density-matrix and sampling simulation"], ["qiskit-paulice", "Apache-2.0", "spacetime Pauli checks"],
-  ["Stim", "Apache-2.0", "stabilizer circuits and detector error models"], ["PyMatching", "Apache-2.0", "minimum-weight perfect matching"], ["NumPy / SciPy", "BSD-3-Clause", "numerics"],
-  ["FastAPI / Pydantic / Uvicorn", "MIT / MIT / BSD-3-Clause", "optional live API"], ["React", "MIT", "interface"], ["Vite / Vitest / TypeScript", "MIT / MIT / Apache-2.0", "build and tests"],
+  ["Qiskit", "Apache-2.0", "offline validation circuits"], ["Qiskit Aer", "Apache-2.0", "noisy simulation for the threshold data"], ["qiskit-paulice", "Apache-2.0", "background research on spacetime Pauli checks"],
+  ["Stim", "Apache-2.0", "offline validation of the surface-code model"], ["PyMatching", "Apache-2.0", "offline matching decoder for comparison"], ["NumPy / SciPy", "BSD-3-Clause", "numerics"],
+  ["React", "MIT", "interface"], ["Vite / Vitest / TypeScript", "MIT / MIT / Apache-2.0", "build and tests"],
 ];
 
 export function Credits({ onClose }: { onClose: () => void }) {

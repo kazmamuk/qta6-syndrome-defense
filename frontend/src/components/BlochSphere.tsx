@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useOptionalSettings } from "../settings";
 import { project, type Vec3 } from "../stats";
 
@@ -19,6 +19,7 @@ const ring = (f: (t: number) => Vec3, az: number, el: number, front: boolean): s
  *  dashed axes with a question mark instead of being guessed; `ideal` is the noiseless state; `radius` the 95 % uncertainty of the tip in Bloch units.
  *  Drag (or use the arrow keys) to rotate; it turns slowly by itself unless motion is reduced. */
 export function BlochSphere({ vec, ideal = null, radius = 0, label }: { vec: BlochVector; ideal?: Vec3 | null; radius?: number; label?: string }) {
+  const gid = "blochBg" + useId().replace(/:/g, "");
   const reduced = useOptionalSettings()?.reducedMotion ?? false;
   const [az, setAz] = useState(0.7);
   const [shown, setShown] = useState<Vec3>({ x: vec.x ?? 0, y: vec.y ?? 0, z: vec.z ?? 0 });
@@ -52,8 +53,8 @@ export function BlochSphere({ vec, ideal = null, radius = 0, label }: { vec: Blo
         onPointerDown={(e) => { (e.currentTarget as Element).setPointerCapture?.(e.pointerId); drag.current = { x: e.clientX, az }; }}
         onPointerMove={(e) => { if (drag.current) setAz(drag.current.az + (e.clientX - drag.current.x) * 0.012); }}
         onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
-        <defs><radialGradient id="blochBg" cx=".38" cy=".32" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset=".6" stopColor="#E8F7FF" /><stop offset="1" stopColor="#E3D6FF" /></radialGradient></defs>
-        <circle cx={C} cy={C} r={R} fill="url(#blochBg)" stroke="#9F86E8" strokeWidth="1.5" />
+        <defs><radialGradient id={gid} cx=".38" cy=".32" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset=".6" stopColor="#E8F7FF" /><stop offset="1" stopColor="#E3D6FF" /></radialGradient></defs>
+        <circle cx={C} cy={C} r={R} fill={`url(#${gid})`} stroke="#9F86E8" strokeWidth="1.5" />
         <path d={ring((t) => ({ x: Math.cos(t), y: Math.sin(t), z: 0 }), az, el, true)} fill="none" stroke="#9F86E8" strokeWidth="1" strokeDasharray="3 4" opacity=".7" />
         <path d={ring((t) => ({ x: Math.cos(t), y: 0, z: Math.sin(t) }), az, el, true)} fill="none" stroke="#C9BCF2" strokeWidth="1" strokeDasharray="3 4" />
         <path d={ring((t) => ({ x: 0, y: Math.cos(t), z: Math.sin(t) }), az, el, true)} fill="none" stroke="#C9BCF2" strokeWidth="1" strokeDasharray="3 4" />
