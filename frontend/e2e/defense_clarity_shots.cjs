@@ -9,6 +9,7 @@ const { chromium } = require("playwright");
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   const q = (r, c) => page.getByRole("button", { name: new RegExp(`^Qubit row ${r}, column ${c}[ .]`) });
+  const toBoard = () => page.evaluate(() => { const el = document.querySelector(".def-board"); window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 64); });
   const open = async (url) => {
     await page.goto(url); await page.waitForTimeout(800);
     await page.keyboard.press("Escape"); await page.mouse.click(5, 5); await page.waitForTimeout(600);
@@ -44,9 +45,9 @@ const { chromium } = require("playwright");
   await page.getByRole("button", { name: "Let's go" }).click(); await page.waitForTimeout(300);
   await page.getByRole("button", { name: /Size 5:/ }).click(); await page.waitForTimeout(300);
   await page.getByRole("button", { name: "Pause" }).click().catch(() => {});
-  await page.screenshot({ path: `${out}/14_edge_labels.png` });
+  await toBoard(); await page.waitForTimeout(200); await page.screenshot({ path: `${out}/14_edge_labels.png` });
   await q(3, 3).hover(); await page.waitForTimeout(200);
-  await page.screenshot({ path: `${out}/12_hover_neighbours.png` });
+  await page.locator(".def-board").screenshot({ path: `${out}/12_hover_neighbours.png` });
 
   // failed chain: hardest wave on size 3; wait for checkpoints until one fails
   await open(base + "?wave=8");
@@ -60,7 +61,7 @@ const { chromium } = require("playwright");
     if (await page.getByRole("button", { name: /Size 3:/ }).count()) await page.getByRole("button", { name: /Size 3:/ }).click();
     if (await page.getByRole("button", { name: "Play again" }).count()) { await page.getByRole("button", { name: "Play again" }).click(); await page.getByRole("button", { name: /Size 3:/ }).click(); }
   }
-  if (got) await page.screenshot({ path: `${out}/13_failed_chain.png` });
+  if (got) { await toBoard(); await page.waitForTimeout(200); await page.screenshot({ path: `${out}/13_failed_chain.png` }); }
   console.log(JSON.stringify({ errors, failedChainFound: got }));
   await browser.close();
 })();

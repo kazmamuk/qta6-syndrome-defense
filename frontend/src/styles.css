@@ -438,3 +438,5 @@ html[data-motion="reduced"] .def-plaq.on path, html[data-motion="reduced"] .def-
 .def-tut-play svg { width:56px; height:56px; }
 @media (prefers-reduced-motion: reduce) { .def-hint, .def-fx-ring, .def-fx .def-fx-text { animation:none; } }
 html[data-motion="reduced"] .def-hint, html[data-motion="reduced"] .def-fx-ring, html[data-motion="reduced"] .def-fx .def-fx-text { animation:none; }
+@media (max-width:600px) { .def-edge { font-size:21px; } .def-fx.bad .def-fx-text text { font-size:17px; } }
+@media (max-width:900px) { .def-tut .def-side { order:-1; } }
