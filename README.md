@@ -38,6 +38,8 @@ Tests: `frontend/tests/defense_code.test.ts` (stabilizer algebra, logical operat
 |---|---|
 | ![Choose the code distance with Qiskit-measured failure rates](docs/screenshots/defense/02_choose_distance.png) | ![Checkpoint: Union-Find grows clusters from the lit checks](docs/screenshots/defense/04_union_find_checkpoint.png) |
 | ![Above threshold: no code size beats an unprotected qubit](docs/screenshots/defense/05_above_threshold.png) | ![Phase-flip wave: pink checks see Z errors (practice mode shows the hidden errors)](docs/screenshots/defense/06_phase_flips.png) |
+| ![Tutorial step 1: two lit tiles share one qubit](docs/screenshots/defense/10_tutorial_step1.png) | ![A failed check: the red line is the chain that broke the data](docs/screenshots/defense/13_failed_chain.png) |
+| ![You vs the algorithm: your failure rate per wave vs Qiskit Aer curves](docs/screenshots/defense/20_threshold_chart.png) | ![Step through the decoder; difficulty levels](docs/screenshots/defense/21_stepper.png) |
 
 Measured with Qiskit Aer (code capacity, 10 000 shots per point, Wilson 95 % intervals): ![Union-Find logical failure vs p for d = 3, 5, 7](results/figures/defense_uf_threshold.png)
 
