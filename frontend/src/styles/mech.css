@@ -1,1 +1,76 @@
-/* Syndrome Defense — mech styles */
+/* Syndrome Defense — mech styles: board markers for the campaign mechanics (src/screens/defense/MechLayer.tsx) and the status chips.
+   Every state has a shape as well as a colour; nothing here may cover the "!" of a lit tile (Board draws those last). */
+
+/* ---------- status chips (HUD row, and a strip under the board on narrow screens) ---------- */
+.def-mech-chips { list-style:none; margin:8px 0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
+.def-mech-chip { display:inline-flex; align-items:center; gap:6px; min-width:0; max-width:100%; padding:3px 10px; border-radius:999px; border:1.5px solid var(--line-2);
+  background:var(--panel-2); color:var(--ink); font-size:.82rem; font-weight:600; line-height:1.3; overflow-wrap:anywhere; }
+.def-mech-chip-ico { flex:none; font-size:1em; line-height:1; width:1.1em; text-align:center; }
+.def-mech-chip.good { background:#E3F7EE; border-color:var(--success); color:var(--success-ink); }
+.def-mech-chip.warn { background:#FFF3D9; border-color:var(--warning); color:var(--warning-ink); }
+.def-mech-chip.bad { background:#FFE4EA; border-color:var(--failure); color:var(--failure-ink); }
+.def-mech-chip.info { background:var(--panel-2); border-color:var(--violet-deep); color:var(--violet-ink); }
+.def-mech-strip { display:none; margin:6px 2px 2px; }
+@media (max-width:900px) { .def-mech-strip { display:flex; } }
+
+/* ---------- board: areas and rings (under the qubits) ---------- */
+.def-mech-under, .def-mech-over { pointer-events:none; }
+.def-mech-hatch-bg { fill:#FFF3D940; }
+.def-mech-hatch-line { stroke:#E08A00; stroke-width:3; stroke-opacity:.45; }
+
+/* clear view: the lights are true right now */
+.def-mech-clear { fill:none; stroke:var(--success); stroke-width:4; }
+
+/* cosmic ray warning: hatched dashed area that marches; the burst: a solid outline and rays */
+.def-mech-cosmic { fill:url(#def-mech-hatch); stroke:var(--warning-ink); stroke-width:3.5; stroke-dasharray:10 7;
+  animation:defMechMarch 1s linear infinite, defMechPulse 1s ease-in-out infinite alternate; }
+.def-mech-burst-area { fill:#FF9F5A18; stroke:var(--orange-ink); stroke-width:3.5; animation:defMechFade 1.4s ease-out forwards; }
+.def-mech-burst { fill:none; stroke:var(--orange-ink); stroke-width:3.5; stroke-linecap:round; animation:defMechFlash .9s ease-out forwards; transform-box:fill-box; transform-origin:center; }
+
+/* repaired hot qubit */
+.def-mech-fixed { fill:none; stroke:var(--success); stroke-width:3.5; }
+.def-mech-fixed-badge circle { fill:var(--success-ink); stroke:#fff; stroke-width:1.5; }
+.def-mech-fixed-badge path { fill:none; stroke:#fff; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+
+/* sentinel: ring with a crosshair; a ping turns it red with a starburst */
+.def-mech-sentinel circle, .def-mech-sentinel > path { fill:none; stroke:var(--violet-ink); stroke-width:3; stroke-linecap:round; }
+.def-mech-sentinel.ping circle, .def-mech-sentinel.ping > path { stroke:var(--failure-ink); stroke-width:4; }
+.def-mech-ping { fill:none; stroke:var(--failure); stroke-width:3.5; stroke-linecap:round; animation:defMechFlash .9s ease-out forwards; transform-box:fill-box; transform-origin:center; }
+
+/* decoder hint: blue solid ring = bit flip (X), pink dashed ring = phase flip (Z) */
+.def-mech-hint { fill:none; stroke-width:4; }
+.def-mech-hint.hx { stroke:var(--cyan-deep); }
+.def-mech-hint.hz { stroke:var(--pink-deep); stroke-dasharray:6 4; }
+
+/* leaked qubit: grey, dashed outline (the dot is in Board) */
+.def-q.leak .dot { fill:#DCD8E6; stroke:#5E5878; stroke-width:3; stroke-dasharray:5 3.5; }
+.def-q.leak:hover .dot, .def-q.leak:focus-visible .dot { fill:#C9C3D9; stroke:#3F3A57; }
+
+/* ---------- board: badges and labels (above the qubits) ---------- */
+.def-mech-label { font-family:var(--font-body); font-weight:800; font-size:15px; paint-order:stroke; stroke:#fff; stroke-width:4.5px; stroke-linejoin:round; }
+.def-mech-label.hit { fill:var(--failure-ink); }
+.def-mech-label.leak { fill:#4A4466; }
+.def-mech-label.fixed { fill:var(--success-ink); }
+.def-mech-label.cosmic { fill:var(--warning-ink); }
+.def-mech-countdown circle { fill:var(--warning); stroke:var(--warning-ink); stroke-width:2.5; }
+.def-mech-countdown > text:not(.def-mech-label) { font-family:var(--font-display); font-weight:900; font-size:16px; fill:var(--ink); }
+.def-mech-clear-badge circle { fill:var(--success-ink); stroke:#fff; stroke-width:2; }
+.def-mech-clear-badge path { fill:none; stroke:#fff; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.def-mech-shield-badge path { fill:#fff; stroke:var(--pink-ink); stroke-width:3; stroke-linejoin:round; }
+.def-mech-shield-badge text { font-family:var(--font-display); font-weight:900; font-size:14px; fill:var(--pink-ink); }
+@media (max-width:600px) {
+  .def-mech-label { font-size:20px; stroke-width:5.5px; }
+  .def-mech-countdown > text:not(.def-mech-label) { font-size:18px; }
+}
+
+@keyframes defMechMarch { to { stroke-dashoffset:-34; } }
+@keyframes defMechPulse { from { opacity:1; } to { opacity:.55; } }
+@keyframes defMechFade { from { opacity:1; } to { opacity:.35; } }
+@keyframes defMechFlash { 0% { opacity:0; transform:scale(.6); } 25% { opacity:1; transform:scale(1.1); } 100% { opacity:.6; transform:scale(1); } }
+
+/* reduced motion: everything static (the global rule also stops animations; this keeps the final, readable look) */
+.def-mech-still .def-mech-cosmic, .def-mech-still .def-mech-burst-area, .def-mech-still .def-mech-burst, .def-mech-still .def-mech-ping,
+html[data-motion="reduced"] .def-mech-cosmic, html[data-motion="reduced"] .def-mech-burst-area, html[data-motion="reduced"] .def-mech-burst, html[data-motion="reduced"] .def-mech-ping { animation:none; opacity:1; }
+@media (prefers-reduced-motion:reduce) {
+  html:not([data-motion="full"]) .def-mech-cosmic, html:not([data-motion="full"]) .def-mech-burst-area, html:not([data-motion="full"]) .def-mech-burst, html:not([data-motion="full"]) .def-mech-ping { animation:none; opacity:1; }
+}

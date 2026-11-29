@@ -6,6 +6,7 @@ import { logicalFailureRate, type Pauli } from "../../defense/code";
 import { changeSizeCost, checkpointsOf, LEVEL_NAMES, pOf, phaseWaveOf, TICKS_PER_CHECKPOINT, typesOf, waveCount, type DefenseState, type Level } from "../../defense/game";
 import { T } from "./text";
 import { T2 } from "./text2";
+import { MechChips } from "./MechLayer";
 
 export const pct = (v: number, digits = 1) => `${(100 * v).toFixed(digits)} %`;
 export const BEST_KEY = "qta6.defense.best";
@@ -93,6 +94,7 @@ export function Hud({ s, wave, checkpoint, lit, paused, speed, canUndo, children
         <Metric label={T.hud.noise} value={pct(pOf(s))} />
         <Metric label={T.hud.lights} value={lit} tone={lit > 0 ? "warn" : "good"} />
       </div>
+      <MechChips s={s} className="def-mech-hud" />
       {s.streak > 0 && <p className="def-streak" aria-label={T.hud.streak}>★ {T.hud.streak}: ×{s.streak}</p>}
       {children}
       <div className="def-ticks" role="progressbar" aria-label={T.hud.untilCheck} aria-valuemin={0} aria-valuemax={TICKS_PER_CHECKPOINT} aria-valuenow={s.tick}>

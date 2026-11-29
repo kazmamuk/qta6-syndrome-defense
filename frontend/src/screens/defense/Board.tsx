@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { syndrome, type Pauli, type UfStep } from "../../defense/code";
 import { shownSyndromes, typesOf, type DefenseState, type Verdict } from "../../defense/game";
 import { brokenChain, type BrokenChain } from "./chain";
+import { MechChips, MechOver, MechUnder } from "./MechLayer";
 import { BOARD, BOUNDARY_OFFSET, edgeEnds, geometry, PAD, plaquetteCenter, plaquettePath, pos, type Geo } from "./geometry";
 import { T } from "./text";
 
@@ -79,6 +80,10 @@ export function Board({ s, anim, onFlip, hits, hint, chain, reducedMotion = fals
   const lit = (t: Pauli, k: number) => synd[t][k] === 1 && types.includes(t);
   const litCount = types.map((t) => synd[t].reduce((a, b) => a + b, 0));
   const playing = s.phase === "running" && !anim;
+  // tiles that show a "!" right now (mechanic labels keep clear of them); the "!" marks are drawn above every other layer
+  const litTiles = lat.plaquettes.filter((p) => { const t: Pauli = p.type === "Z" ? "X" : "Z"; return lit(t, lat.checks[t].indexOf(p)); });
+  const litAt = new Set(litTiles.map((p) => `${p.a},${p.b}`));
+  const leaked = new Set(s.mech.leaked);
 
   // which tiles watch the hovered / focused qubit (for every active error type; the current fix type is stressed)
   const near = new Map<number, "tool" | "other">();
@@ -105,7 +110,7 @@ export function Board({ s, anim, onFlip, hits, hint, chain, reducedMotion = fals
     { show: types.includes("Z"), cls: "ez", x: BOARD - 18, y: BOARD / 2, rot: 90, text: T.board.edgeZ },
   ];
 
-  return (
+  return (<>
     <svg className={`def-lattice ${red ? "has-chain" : ""}`} viewBox={`0 0 ${BOARD} ${BOARD}`} role="group"
       aria-label={`${T.board.label(d, lat.n)}. ${T.hud.lights}: ${litCount.reduce((a, b) => a + b, 0)}`}>
       {/* edge labels: the edges an error line must not join */}
@@ -125,10 +130,10 @@ export function Board({ s, anim, onFlip, hits, hint, chain, reducedMotion = fals
         return (
           <g key={p.id} className={`def-plaq ${p.type === "Z" ? "zc" : "xc"} ${on ? "on" : ""} ${dim ? "dim" : ""} ${n ? `near near-${n}` : ""}`}>
             <path d={plaquettePath(g, p.a, p.b)} />
-            {on && (() => { const c = plaquetteCenter(g, p.a, p.b); return <text x={c.x} y={c.y + 7} textAnchor="middle" className="def-bang" aria-hidden="true">!</text>; })()}
           </g>
         );
       })}
+      <MechUnder s={s} g={g} anim={!!anim} litAt={litAt} still={reducedMotion} />
       {/* the chain that broke the data (under the qubits, so the red error dots stay visible on top) */}
       {red && <polyline className="def-chain" points={chainPoints(g, s, red)} aria-hidden="true" />}
       {/* hint rings */}
@@ -141,8 +146,8 @@ export function Board({ s, anim, onFlip, hits, hint, chain, reducedMotion = fals
         const showErr = s.reveal || animDone;
         const errX = !!showErr && s.frame.X[q] === 1, errZ = !!showErr && s.frame.Z[q] === 1;
         return (
-          <g key={q} className={`def-q ${hits.has(q) ? "hit" : ""} ${fixX || fixZ ? "fix" : ""} ${errX || errZ ? "err" : ""}`} role="button" tabIndex={s.phase === "running" ? 0 : -1}
-            aria-label={`Qubit row ${j + 1}, column ${i + 1}${errX || errZ ? " (error)" : ""}. Click to fix`} onClick={() => click(q)}
+          <g key={q} className={`def-q ${hits.has(q) ? "hit" : ""} ${leaked.has(q) ? "leak" : ""} ${fixX || fixZ ? "fix" : ""} ${errX || errZ ? "err" : ""}`} role="button" tabIndex={s.phase === "running" ? 0 : -1}
+            aria-label={`Qubit row ${j + 1}, column ${i + 1}${errX || errZ ? " (error)" : ""}${leaked.has(q) ? " (leaked)" : ""}${s.mech.sentinels.includes(q) ? " (sentinel)" : ""}. Click to fix`} onClick={() => click(q)}
             onPointerEnter={() => setHover(q)} onPointerLeave={() => setHover((h) => (h === q ? null : h))}
             onFocus={() => setHover(q)} onBlur={() => setHover((h) => (h === q ? null : h))}
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); click(q); } }}>
@@ -167,6 +172,7 @@ export function Board({ s, anim, onFlip, hits, hint, chain, reducedMotion = fals
           return <circle key={`fix${t}${q}`} cx={c.x} cy={c.y} r={g.rDot + 7} className="fix-ring" />;
         }))}
       </g>
+      <MechOver s={s} g={g} anim={!!anim} litAt={litAt} />
       {/* click feedback */}
       {fx && (() => {
         const c = pos(g, fx.q % d, Math.floor(fx.q / d));
@@ -182,6 +188,11 @@ export function Board({ s, anim, onFlip, hits, hint, chain, reducedMotion = fals
           </g>
         );
       })()}
+      {/* the "!" of every lit tile, on top so no marker or label ever hides it */}
+      <g className="def-bangs" aria-hidden="true">
+        {litTiles.map((p) => { const c = plaquetteCenter(g, p.a, p.b); return <text key={p.id} x={c.x} y={c.y + 7} textAnchor="middle" className="def-bang">!</text>; })}
+      </g>
     </svg>
-  );
+    <MechChips s={s} className="def-mech-strip" hidden />
+  </>);
 }
