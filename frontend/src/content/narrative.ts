@@ -1,6 +1,6 @@
 // Narrative layer of QTA6. Everything here is ORIGINAL fiction written for this project. Quantum City is a work of science fiction:
-// contemporary quantum computers do not run cities. The physics behind each mission is real (see the scientific documentation);
-// the characters and events are not. Mission data (numbers, outcomes) never comes from this file.
+// contemporary quantum computers do not run cities. The physics behind each district is real (see the scientific documentation);
+// the characters and events are not. Game numbers never come from this file.
 
 export type CharacterId = "valcourt" | "vale" | "castellanos" | "ndiaye" | "brandt" | "tessaly";
 

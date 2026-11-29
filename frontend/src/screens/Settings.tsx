@@ -29,7 +29,7 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
         <div className="ctl"><label htmlFor="set-mute">Sound</label>
           <button id="set-mute" role="switch" aria-checked={!settings.muted} onClick={() => void toggleMute()}><Icon name={settings.muted ? "mute" : "volume"} /> {settings.muted ? "Off" : "On"}</button>
           <span className="small muted">audio engine: {audio.supported ? audio.state : "not supported by this browser"}</span></div>
-        {slider("master", "Master volume")}{slider("music", "Music volume")}{slider("ambience", "Ambience volume (laboratory missions)")}{slider("sfx", "Sound effects volume")}
+        {slider("master", "Master volume")}{slider("music", "Music volume")}{slider("ambience", "Ambience volume")}{slider("sfx", "Sound effects volume")}
         <Details title="Sound test and soundtrack notes">
           <p className="small muted">All sound is synthesised in your browser from code (no recordings, no samples, no third-party music). The soundtrack is an algorithmic composition, not the work of a human composer, and has had no human listening review yet. Turn sound on to test.</p>
           <h4>Soundtrack</h4>

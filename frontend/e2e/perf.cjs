@@ -4,24 +4,21 @@ const browsers = require("./browsers.cjs");
 const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
-const { loadCampaign } = require("./drivers.cjs");
+const { baseUrl, UNLOCKED_CAMPAIGN, addStorage, gotoApp, startRegion, dismissHelp } = require("./common.cjs");
 
 const stats = (a) => { const s = [...a].sort((x, y) => x - y); const q = (p) => s[Math.min(s.length - 1, Math.floor(p * s.length))]; return { n: a.length, mean: +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(2), p50: +q(0.5).toFixed(2), p95: +q(0.95).toFixed(2), max: +s[s.length - 1].toFixed(2) }; };
 
 (async () => {
-  const base = process.argv[2] || "http://127.0.0.1:4173/";
-  const outJson = process.argv[3] || "../results/e2e/performance.json";
+  const base = baseUrl();
+  const outJson = process.argv[3] || path.resolve(__dirname, "../../results/e2e/performance.json");
   const dist = path.resolve(__dirname, "../dist");
   const out = { generated: new Date().toISOString(), machine: { cpus: require("os").cpus().length, node: process.version }, build: {}, load: {}, runtime: {} };
   // 1. static sizes (raw and gzip: GitHub Pages serves gzip)
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
   const files = walk(dist).map((f) => { const b = fs.readFileSync(f); return { f: path.relative(dist, f), raw: b.length, gzip: zlib.gzipSync(b).length }; });
   const sum = (re) => files.filter((x) => re.test(x.f)).reduce((a, x) => ({ raw: a.raw + x.raw, gzip: a.gzip + x.gzip }), { raw: 0, gzip: 0 });
-  out.build = { js: sum(/\.js$/), css: sum(/\.css$/), fonts_woff2: sum(/\.woff2$/), fonts_woff_unused_fallback: sum(/\.woff$/), campaign_json: sum(/campaign\.json$/), total: sum(/.*/), files: files.length };
+  out.build = { js: sum(/\.js$/), css: sum(/\.css$/), fonts_woff2: sum(/\.woff2$/), fonts_woff_unused_fallback: sum(/\.woff$/), total: sum(/.*/), files: files.length };
   const browser = await browsers.launch();
-  const data = loadCampaign();
-  const ids = data.missions.map((m) => m.id);
-  const save = { schema: "qta6.save/2", failures: {}, difficulty: "beginner", tutorial_done: true, completed: Object.fromEntries(ids.slice(0, 28).map((id) => [id, { best_score: 70, attempts: 1 }])) };
   // 2. cold load, desktop vs throttled
   for (const [name, throttle] of [["desktop", false], ["mobile_like_throttled", true]]) {
     const times = [], bytes = [];
@@ -68,34 +65,28 @@ const stats = (a) => { const s = [...a].sort((x, y) => x - y); const q = (p) => 
     out.runtime.intro_frames_over_33ms = fr.f.filter((x) => x > 33.4).length;
     await ctx.close();
   }
-  // 4-6. mission switching, decoder interaction, memory
+  // 4-6. district start-up time, noise-clock smoothness and memory
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }); const page = await ctx.newPage();
-    await page.addInitScript(([s]) => { sessionStorage.setItem("qta6.intro.seen", "1"); localStorage.setItem("qta6.save", JSON.stringify(s)); }, [save]);
-    await page.goto(base); await page.waitForSelector("nav[aria-label='Main menu']");
+    await addStorage(page, { campaign: UNLOCKED_CAMPAIGN });
+    await gotoApp(page, base); await page.waitForSelector("nav[aria-label='Main menu']");
     const heap = async () => page.evaluate(() => (performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6 * 10) / 10 : null));
     out.runtime.js_heap_mb_after_load = await heap();
-    const pick = async (id) => { const b = () => page.locator(`button[data-mission="${id}"]:visible`).first(); if (!(await b().count())) { const dn = data.districts.find((d) => d.id === data.missions.find((m) => m.id === id).district).name; await page.getByRole("tab", { name: new RegExp(`^${dn}`) }).click(); } await b().click(); };
     const sw = {};
-    for (const id of ["D1", "M6", "C8", "O3", "N1"]) {
-      await page.getByRole("button", { name: /^Continue$|Map|Menu/ }).first().click().catch(() => {});
-      await page.goto(base); await page.getByRole("button", { name: /^Continue$/ }).click(); await pick(id);
-      const t0 = Date.now(); await page.getByRole("button", { name: /Begin mission/ }).click(); await page.locator(".hud").waitFor(); sw[id] = Date.now() - t0;
+    for (const i of [0, 1, 2, 3, 4, 5]) {
+      await gotoApp(page, base);
+      const t0 = Date.now(); await startRegion(page, i); await dismissHelp(page); await page.locator(".def-card").first().waitFor(); sw[`district_${i + 1}`] = Date.now() - t0;
     }
-    out.runtime.mission_switch_ms_briefing_to_workspace = sw;
-    // decoder interaction on the largest lattice (C8, d=5)
-    await page.goto(base); await page.getByRole("button", { name: /^Continue$/ }).click(); await pick("C8"); await page.getByRole("button", { name: /Begin mission/ }).click(); await page.locator("[data-edge]").first().waitFor();
-    const lat = await page.evaluate(async () => {
-      const els = Array.from(document.querySelectorAll("[data-edge]")); const t = [];
-      for (let k = 0; k < 40; k++) { const e = els[k % els.length]; const t0 = performance.now(); e.dispatchEvent(new MouseEvent("click", { bubbles: true })); await new Promise((r) => requestAnimationFrame(() => r())); t.push(performance.now() - t0); }
-      return t;
-    });
-    out.runtime.decoder_toggle_to_next_frame_ms_d5 = stats(lat);
-    out.runtime.js_heap_mb_after_five_missions = await heap();
+    out.runtime.district_start_ms_menu_to_size_chooser = sw;
+    // frame times while the board runs (largest code size of district 6)
+    const cards = page.locator(".def-card"); await cards.last().click(); await page.locator("g.def-q").first().waitFor();
+    const fr = await page.evaluate(async () => { const t = []; let last = performance.now(); for (let k = 0; k < 180; k++) { await new Promise((r) => requestAnimationFrame(r)); const n = performance.now(); t.push(n - last); last = n; } return t; });
+    out.runtime.board_frame_ms = stats(fr.slice(2));
+    out.runtime.js_heap_mb_after_six_districts = await heap();
     await ctx.close();
   }
   fs.mkdirSync(path.dirname(outJson), { recursive: true });
   fs.writeFileSync(outJson, JSON.stringify(out, null, 1));
-  console.log(JSON.stringify({ build: { js_gzip_kB: +(out.build.js.gzip / 1024).toFixed(1), css_gzip_kB: +(out.build.css.gzip / 1024).toFixed(1), campaign_gzip_MB: +(out.build.campaign_json.gzip / 1e6).toFixed(2), fonts_woff2_kB: +(out.build.fonts_woff2.raw / 1024).toFixed(0) }, load: out.load, runtime: out.runtime }, null, 1));
+  console.log(JSON.stringify({ build: { js_gzip_kB: +(out.build.js.gzip / 1024).toFixed(1), css_gzip_kB: +(out.build.css.gzip / 1024).toFixed(1), fonts_woff2_kB: +(out.build.fonts_woff2.raw / 1024).toFixed(0) }, load: out.load, runtime: out.runtime }, null, 1));
   await browser.close();
 })();

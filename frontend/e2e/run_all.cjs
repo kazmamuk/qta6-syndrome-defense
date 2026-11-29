@@ -5,7 +5,7 @@ const http = require("http");
 const path = require("path");
 
 const PORT = 4173, BASE = `http://127.0.0.1:${PORT}/`;
-const scripts = ["campaign", "demo", "opening", "n1_paths", "math", "keyboard", "responsive", "defense", "a11y", "a11y_tree", "audio", "subpath", ...(process.argv.includes("--perf") ? ["perf"] : [])];
+const scripts = ["opening", "keyboard", "responsive", "layout_audit", "defense", "a11y", "a11y_tree", "audio", "subpath", ...(process.argv.includes("--perf") ? ["perf"] : [])];
 
 const waitUp = () => new Promise((resolve, reject) => {
   const t0 = Date.now();
@@ -19,7 +19,8 @@ const run = (name) => new Promise((resolve) => {
 });
 
 (async () => {
-  const server = spawn(path.resolve(__dirname, "../node_modules/.bin/vite"), ["preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { cwd: path.resolve(__dirname, ".."), stdio: "ignore" });
+  // run vite through node (works on Windows, where node_modules/.bin/vite is a shell shim that cannot be spawned directly)
+  const server = spawn(process.execPath, [require.resolve("vite/bin/vite.js"), "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { cwd: path.resolve(__dirname, ".."), stdio: "ignore" });
   try {
     await waitUp();
     const results = [];

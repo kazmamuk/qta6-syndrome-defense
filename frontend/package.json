@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "node e2e/run_all.cjs",
+    "e2e:layout": "node e2e/layout_audit.cjs",
     "e2e:perf": "node e2e/run_all.cjs --perf",
     "math:css": "node scripts/make_katex_css.mjs",
     "audio:build": "vite build -c vite.audiolab.config.ts",
