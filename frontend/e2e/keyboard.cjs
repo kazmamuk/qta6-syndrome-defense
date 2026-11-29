@@ -39,13 +39,15 @@ const { baseUrl, UNLOCKED_CAMPAIGN, addStorage, gotoApp } = require("./common.cj
   try {
     const page = await newPage(null);
     await tabTo(page, (i) => /^Play campaign/.test(i.name)); await page.keyboard.press("Enter");
-    await tabTo(page, (i) => i.role === "tab" && /^Quantum Academy/.test(i.name)); await page.keyboard.press("Enter");
+    await tabTo(page, (i) => i.role === "tab" && /Quantum Academy/.test(i.name)); await page.keyboard.press("Enter");
     await tabTo(page, (i) => /^Start mission/.test(i.name)); await page.keyboard.press("Enter");
     await page.locator(".defense").waitFor();
-    await tabTo(page, (i) => /^Let's go/.test(i.name)); await page.keyboard.press("Enter");
-    await tabTo(page, (i) => /d = \d/.test(i.name)); await page.keyboard.press("Enter");
+    await tabTo(page, (i) => /^Got it/.test(i.name)); await page.keyboard.press("Enter"); // first visit: the mission briefing
+    await page.waitForTimeout(200);
+    if (await page.getByRole("button", { name: "Let's go" }).count()) { await tabTo(page, (i) => /^Let's go/.test(i.name)); await page.keyboard.press("Enter"); }
+    await tabTo(page, (i) => /def-card/.test(i.cls) && /d = \d/.test(i.name)); await page.keyboard.press("Enter");
     await page.locator("g.def-q").first().waitFor();
-    check("A1 menu -> map -> district -> help -> code size, keyboard only", true);
+    check("A1 menu -> map -> district -> briefing -> help -> code size, keyboard only", true);
     const errs = () => page.getByRole("button", { name: /Undo/ }).isEnabled().then(Number);
     const before = await errs();
     await tabTo(page, (i) => i.role === "button" && /def-q/.test(i.cls), 200);
