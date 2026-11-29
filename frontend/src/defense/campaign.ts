@@ -83,13 +83,13 @@ export const MISSIONS: Record<MissionId, MissionRules> = {
     shop: ["hint", "sentinel", "discard", "remeasure", "shield"], gift: ["shield"], credits: 50,
   },
   circuit_harbor: {
-    ...base, id: "circuit_harbor", readout: 0.03, cosmic: 0.35, hot: 6,
-    waves: [{ p: 0.055, types: X }, { p: 0.07, types: XZ }, { p: 0.085, types: XZ }],
+    ...base, id: "circuit_harbor", readout: 0.03, cosmic: 0.25, hot: 5,
+    waves: [{ p: 0.05, types: X }, { p: 0.06, types: XZ }, { p: 0.075, types: XZ }],
     shop: ["hint", "sentinel", "discard", "remeasure", "shield", "calibrate"], gift: ["calibrate"], credits: 60,
   },
   nexus_central: {
-    ...base, id: "nexus_central", clock: 0.9, readout: 0.04, cosmic: 0.3, hot: 6, leak: 0.04,
-    waves: [{ p: 0.06, types: XZ }, { p: 0.075, types: XZ }, { p: 0.09, types: XZ }, { p: 0.105, types: XZ }],
+    ...base, id: "nexus_central", readout: 0.03, cosmic: 0.2, hot: 5, leak: 0.025,
+    waves: [{ p: 0.045, types: XZ }, { p: 0.055, types: XZ }, { p: 0.065, types: XZ }, { p: 0.075, types: XZ }],
     shop: ["hint", "sentinel", "discard", "remeasure", "shield", "calibrate", "reset"], gift: ["reset"], credits: 80,
   },
   arcade: { ...base, id: "arcade", waves: [], levels: true, practice: true },
