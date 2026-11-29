@@ -11,7 +11,7 @@ export function Board({ s, anim, onFlip, hits }: { s: DefenseState; anim: BoardA
   const { lat, d } = s;
   const g = geometry(d);
   const synd = useMemo(() => syndromes(s), [s]);
-  const types = activeTypes(s.wave);
+  const types = activeTypes(s.wave, s.level);
   const ufLayers: { t: Pauli; step: UfStep | null; correction: Uint8Array | null }[] = [];
   if (anim) for (const t of types) {
     const pt = anim.verdict.perType[t];

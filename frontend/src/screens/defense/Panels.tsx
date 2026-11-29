@@ -3,8 +3,9 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Icon } from "../../art";
 import { Metric, Panel } from "../../components/common";
 import { logicalFailureRate, type Pauli } from "../../defense/code";
-import { activeTypes, CHECKPOINTS_PER_WAVE, changeSizeCost, DISTANCES, PHASE_FLIP_WAVE, START_SHIELDS, TICKS_PER_CHECKPOINT, WAVE_P, type DefenseState } from "../../defense/game";
+import { activeTypes, CHECKPOINTS_PER_WAVE, changeSizeCost, DISTANCES, LEVEL_NAMES, LEVELS, START_SHIELDS, TICKS_PER_CHECKPOINT, waveP, WAVE_P, type DefenseState, type Level } from "../../defense/game";
 import { T } from "./text";
+import { T2 } from "./text2";
 
 export const pct = (v: number, digits = 1) => `${(100 * v).toFixed(digits)} %`;
 export const BEST_KEY = "qta6.defense.best";
@@ -25,25 +26,35 @@ export function useQiskitData(): QiskitData | null {
 }
 
 /** failure chance of one checkpoint for distance d at the wave's noise: Qiskit Aer measurement if available, else a live estimate */
-export function riskRows(qk: QiskitData | null, wave: number) {
-  const p = WAVE_P[wave], two = activeTypes(wave).length === 2;
+export function riskRows(qk: QiskitData | null, wave: number, level: Level = "normal") {
+  const p = waveP(wave, level), two = activeTypes(wave, level).length === 2;
   return DISTANCES.map((d) => {
     const q = qk?.points.find((x) => x.d === d && Math.abs(x.p - p) < 1e-9);
     const one = q ? q.rate : logicalFailureRate(d, p, 3000, 1000 + d).rate;
-    return { d, risk: two ? 1 - (1 - one) * (1 - one) : one, src: q ? T.chooser.srcQiskit(q.shots) : T.chooser.srcLive };
+    return { d, risk: two ? 1 - (1 - one) * (1 - one) : one, src: q ? T.chooser.srcQiskit(q.shots) : level === "normal" ? T.chooser.srcLive : T2.level.srcLiveLevel };
   });
 }
 
-export function DistanceChooser({ s, onStart, qk }: { s: DefenseState; onStart: (d: number) => void; qk: QiskitData | null }) {
-  const p = WAVE_P[s.wave];
-  const two = activeTypes(s.wave).length === 2;
-  const rows = useMemo(() => riskRows(qk, s.wave), [qk, s.wave]);
+export function DistanceChooser({ s, onStart, onLevel, qk }: { s: DefenseState; onStart: (d: number) => void; onLevel?: (l: Level) => void; qk: QiskitData | null }) {
+  const p = waveP(s.wave, s.level);
+  const two = activeTypes(s.wave, s.level).length === 2;
+  const rows = useMemo(() => riskRows(qk, s.wave, s.level), [qk, s.wave, s.level]);
+  const canPickLevel = !!onLevel && s.stats.checkpoints === 0 && s.checkpoint === 0;
   const best = rows.reduce((a, b) => (b.risk < a.risk ? b : a));
   const bare = two ? 1 - (1 - p) * (1 - p) : p;
   return (
-    <Panel title={T.hud.wave(s.wave + 1, WAVE_P.length)} accent="purple">
+    <Panel title={`${T.hud.wave(s.wave + 1, WAVE_P.length)} · ${T2.level.names[s.level]}`} accent="purple">
+      {canPickLevel && (
+        <div className="def-levels" role="radiogroup" aria-label={T2.level.head}>
+          {LEVEL_NAMES.map((l) => (
+            <button key={l} role="radio" aria-checked={s.level === l} className={`def-level ${s.level === l ? "on" : ""}`} onClick={() => onLevel!(l)}>
+              <b>{T2.level.names[l]}</b><span className="small muted">{T2.level.desc[l]}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <p>{T.chooser.noise(pct(p), two)}</p>
-      {s.wave === PHASE_FLIP_WAVE && <p className="def-alert"><Icon name="warn" /> {T.chooser.phaseArrive}</p>}
+      {s.wave === LEVELS[s.level].phaseWave && <p className="def-alert"><Icon name="warn" /> {T.chooser.phaseArrive}</p>}
       <p className="small">{T.chooser.pick}</p>
       <p className="muted small">{T.chooser.riskHead}</p>
       <div className="def-cards">
@@ -71,17 +82,18 @@ export function Hud({ s, wave, checkpoint, lit, paused, speed, canUndo, children
   s: DefenseState; wave: number; checkpoint: number; lit: number; paused: boolean; speed: Speed; canUndo: boolean; children?: ReactNode;
   onPause: () => void; onUndo: () => void; onChangeSize: () => void; onTool: (t: Pauli) => void; onAssist: (v: boolean) => void; onReveal: (v: boolean) => void; onSpeed: (v: Speed) => void;
 }) {
-  const types = activeTypes(s.wave);
+  const types = activeTypes(s.wave, s.level);
   const cost = changeSizeCost(s);
   const running = s.phase === "running";
   return (
-    <Panel title={`${T.hud.wave(wave + 1, WAVE_P.length)} · ${T.hud.round(checkpoint + 1, CHECKPOINTS_PER_WAVE)}`} accent="purple">
+    <Panel title={`${T.hud.wave(wave + 1, WAVE_P.length)} · ${T.hud.round(checkpoint + 1, CHECKPOINTS_PER_WAVE)} · ${T2.level.names[s.level]}`} accent="purple">
       <div className="metrics two">
         <Metric label={T.hud.hearts} value={<Hearts n={s.shields} />} tone={s.shields <= 1 ? "bad" : undefined} />
         <Metric label={T.hud.score} value={s.score} />
-        <Metric label={T.hud.noise} value={pct(WAVE_P[s.wave])} />
+        <Metric label={T.hud.noise} value={pct(waveP(s.wave, s.level))} />
         <Metric label={T.hud.lights} value={lit} tone={lit > 0 ? "warn" : "good"} />
       </div>
+      {s.streak > 0 && <p className="def-streak" aria-label={T.hud.streak}>★ {T.hud.streak}: ×{s.streak}</p>}
       {children}
       <div className="def-ticks" role="progressbar" aria-label={T.hud.untilCheck} aria-valuemin={0} aria-valuemax={TICKS_PER_CHECKPOINT} aria-valuenow={s.tick}>
         {Array.from({ length: TICKS_PER_CHECKPOINT }, (_, k) => <i key={k} className={k < s.tick ? "on" : ""} />)}
