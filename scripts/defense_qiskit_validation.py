@@ -327,7 +327,7 @@ def main():
     lo_c = max(below) if below else None
     hi_cands = [p for p in above if lo_c is None or p > lo_c]
     hi_c = min(hi_cands) if hi_cands else None
-    # point estimate: linear interpolation of log(rate7/rate3) sign change
+    # point estimate: linear interpolation of the (rate7 - rate3) sign change
     est = None
     for p1, p2 in zip(PS, PS[1:]):
         r1 = by[(7, p1)]["rate"] - by[(3, p1)]["rate"]

@@ -57,8 +57,8 @@ export const T = {
     srcLive: "estimated live in your browser",
     best: "safest",
     unprotected: (p: string) => `A single qubit with no code would fail ${p} of the time.`,
-    noCodeHelps: "At this noise, no code beats a single unprotected qubit. The decoder breaks as much as it fixes.",
-    worse: "Too much noise: now a BIGGER code is WORSE. This turning point is called the threshold.",
+    noCodeHelps: "If you wait until the check, no code beats a single unprotected qubit here.",
+    worse: "If nobody fixes anything until the check, a BIGGER code is now WORSE. This turning point is called the threshold. Fixing lights every round keeps you safe: that is why real quantum computers check for errors again and again.",
   },
 
   verdict: {
