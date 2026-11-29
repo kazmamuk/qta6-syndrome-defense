@@ -42,7 +42,7 @@ jobs:
       - name: "Production build (relative base, works under /quantumgrad/)"
         run: npm run build
       - name: Verify the static campaign is bundled
-        run: test -s dist/data/campaign.json && test -s dist/index.html
+        run: test -s dist/data/defense_qiskit.json && test -s dist/index.html
       - run: touch dist/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

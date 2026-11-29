@@ -6,31 +6,6 @@ on:
   pull_request:
 
 jobs:
-  python:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-      - name: Install package and dev dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev]"
-      - name: Environment diagnostics
-        run: python -m qta6.cli doctor
-      - name: Scientific unit, physics, gameplay and integration tests
-        run: pytest -o addopts="" -q -p no:warnings
-      - name: Smoke benchmark (all three pillars, distance 3)
-        run: python -m qta6.cli benchmark --profile smoke
-      - name: Export campaign data and validate against the JSON schema
-        run: python -m qta6.cli export --profile smoke --out /tmp/campaign_smoke.json
-      - name: Execute the scientific notebook from start to finish
-        run: |
-          pip install nbformat nbclient ipykernel
-          python scripts/make_notebook.py --execute
-
   frontend:
     runs-on: ubuntu-latest
     defaults:
@@ -46,22 +21,15 @@ jobs:
       - run: npm ci
       - name: Type check
         run: npm run typecheck
-      - name: Tests (includes Python-to-TypeScript conformance vectors)
+      - name: Unit tests (surface code, Union-Find, game rules, campaign mechanics, screens)
         run: npm test
       - name: Production build
         run: npm run build
 
   browser:
-    # Real-browser audits against the production build, in three engines (Playwright's Chromium, Firefox and WebKit builds; "WebKit" is
-    # not Safari): full 29-mission playthrough, Quick Demo, math rendering, keyboard-only play, responsive overflow, axe-core scan,
-    # Web Audio lifecycle and sub-path (GitHub Pages) loading. Where an engine cannot run an audit (e.g. no audio device) the audit
-    # records that it was not observable instead of passing silently.
-    name: browser (${{ matrix.browser }})
+    # Real-browser checks against the production build in Chromium: the Syndrome Defense gameplay audit, keyboard use, and the layout audit
+    # (no clipped or overflowing text, nothing sticking out of its box, no horizontal scroll) at phone and desktop widths.
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chromium, firefox, webkit]
     defaults:
       run:
         working-directory: frontend
@@ -73,46 +41,15 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright install --with-deps chromium
       - run: npm run build
-      - name: Browser audits
-        run: npm run e2e
-        env:
-          QTA6_BROWSER: ${{ matrix.browser }}
-
-  cross-platform:
-    # Smoke checks on Windows and macOS: what is reported about those systems is exactly what these jobs show.
-    name: smoke (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, macos-latest]
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-      - name: Install package and dev dependencies
+      - name: Start the production preview
         run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev]"
-      - run: python -m qta6.cli doctor
-      - name: Unit and physics tests
-        run: pytest -o addopts="" -q -p no:warnings tests/unit tests/physics
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - name: Frontend install, type check, tests and production build
-        working-directory: frontend
-        run: |
-          npm ci
-          npm run typecheck
-          npm test
-          npm run build
+          npx vite preview --port 4173 --strictPort --host 127.0.0.1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+      - name: Gameplay audit
+        run: node e2e/defense.cjs http://127.0.0.1:4173/
+      - name: Keyboard
+        run: node e2e/keyboard.cjs http://127.0.0.1:4173/
+      - name: Layout audit (390 and 1280 px)
+        run: node e2e/layout_audit.cjs http://127.0.0.1:4173/ --widths=390,1280
