@@ -440,3 +440,26 @@ html[data-motion="reduced"] .def-plaq.on path, html[data-motion="reduced"] .def-
 html[data-motion="reduced"] .def-hint, html[data-motion="reduced"] .def-fx-ring, html[data-motion="reduced"] .def-fx .def-fx-text { animation:none; }
 @media (max-width:600px) { .def-edge { font-size:21px; } .def-fx.bad .def-fx-text text { font-size:17px; } }
 @media (max-width:900px) { .def-tut .def-side { order:-1; } }
+/* Syndrome Defense: levels, streak, decoder stepper, "You vs the algorithm" chart */
+.def-levels { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:6px 0 10px; }
+.def-level { display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:left; padding:8px 10px; border-radius:10px; border:2px solid var(--line); background:var(--panel-2); min-width:0; line-height:1.25; }
+.def-level span { overflow-wrap:anywhere; } .def-level.on { border-color:var(--violet-deep); background:var(--panel); }
+.def-streak { margin:4px 0; font-weight:700; color:var(--orange-ink); } .def-streak-msg { font-weight:700; color:var(--orange-ink); }
+.def-stepper { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 8px; }
+.def-step-count { font-family:var(--font-mono); font-size:.85rem; margin-right:4px; white-space:nowrap; }
+.def-stepper button { min-height:36px; white-space:nowrap; }
+.def-tc { margin:12px 0; } .def-tc h4 { margin:.2em 0; } .def-tc-take { font-weight:700; margin:.2em 0 .4em; }
+.def-tc-svg { width:100%; height:auto; max-width:820px; display:block; }
+.def-tc-grid { stroke:var(--line); stroke-width:1; } .def-tc-grid.v { opacity:.5; }
+.def-tc-tick { font-size:12px; fill:var(--ink); font-family:var(--font-mono); } .def-tc-axis { font-size:13px; fill:var(--ink); }
+.def-tc-you { fill:var(--pink-deep); stroke:#fff; stroke-width:1.5; } .def-tc-you.zero { fill:#fff; stroke:var(--pink-deep); stroke-width:2.5; }
+.def-tc-alone { fill:#fff; stroke:var(--ink); stroke-width:2; }
+.def-tc-bar { stroke:var(--pink-deep); stroke-width:2; opacity:.45; } .def-tc-bar.alone { stroke:var(--ink); }
+.def-tc-n { font-size:11px; fill:var(--ink); font-weight:700; }
+.def-tc-legend { list-style:none; margin:6px 0; padding:0; display:flex; flex-wrap:wrap; gap:4px 16px; font-size:.85rem; }
+.def-tc-legend li { display:flex; align-items:center; gap:6px; min-width:0; }
+.def-tc-legend i { flex:none; display:inline-block; } .def-tc-legend i.line { width:18px; height:3px; border-radius:2px; }
+.def-tc-legend i.dot { width:11px; height:11px; } .def-tc-legend i.dot.you { border-radius:50%; background:var(--pink-deep); } .def-tc-legend i.dot.alone { border:2px solid var(--ink); background:#fff; }
+.def-tc-scroll { overflow-x:auto; } .def-tc-table { border-collapse:collapse; font-size:.85rem; width:100%; }
+.def-tc-table th, .def-tc-table td { border-bottom:1px solid var(--line); padding:3px 8px; text-align:right; } .def-tc-table th { text-align:right; font-weight:700; }
+@media (max-width:520px) { .def-levels { grid-template-columns:1fr; } .def-tc-svg { min-width:540px; } }

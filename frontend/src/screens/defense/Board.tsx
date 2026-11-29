@@ -60,7 +60,7 @@ export function Board({ s, anim, onFlip, hits, hint, chain, reducedMotion = fals
   const { lat, d } = s;
   const g = geometry(d);
   const synd = useMemo(() => syndromes(s), [s]);
-  const types = activeTypes(s.wave);
+  const types = activeTypes(s.wave, s.level);
   const [hover, setHover] = useState<number | null>(null);
   const [fx, setFx] = useState<{ q: number; kind: "good" | "bad"; id: number } | null>(null);
   const fxTimer = useRef<number | undefined>(undefined);

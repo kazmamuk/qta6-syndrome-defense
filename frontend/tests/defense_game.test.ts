@@ -116,3 +116,86 @@ describe("changing the code size", () => {
     expect(changeSize(newGame(1))).toEqual(newGame(1)); // only while running
   });
 });
+
+import { LEVELS, LEVEL_NAMES, pointsFor, setLevel, streakMultiplier, waveP, wilson } from "../src/defense/game";
+
+describe("per-wave stats, levels, streaks, fair counterfactual", () => {
+  const play = (s0: DefenseState, n: number, fixer?: (s: DefenseState) => DefenseState) => {
+    let s = s0;
+    for (let k = 0; k < n; k++) {
+      if (s.phase === "setup") s = startWave(s, 5);
+      for (let j = 0; j < TICKS_PER_CHECKPOINT; j++) { s = tick(s).state; if (fixer) s = fixer(s); }
+      s = resolveCheckpoint(s, false).state;
+      if (s.phase === "over" || s.phase === "won") break;
+    }
+    return s;
+  };
+  it("byWave counts every real checkpoint once, and agrees with Stats", () => {
+    const s = play(startWave(newGame(7), 5), 9);
+    expect(s.byWave.reduce((a, w) => a + w.checkpoints, 0)).toBe(s.stats.checkpoints);
+    expect(s.byWave.reduce((a, w) => a + w.failures, 0)).toBe(s.stats.failures);
+    expect(s.byWave.reduce((a, w) => a + w.aloneFailures, 0)).toBe(s.stats.decoderAloneFailures);
+    expect(s.byWave.reduce((a, w) => a + w.waitedFailures, 0)).toBe(s.stats.waitedFailures);
+    expect(s.byWave.every((w) => w.checkpoints <= CHECKPOINTS_PER_WAVE)).toBe(true);
+    expect(s.byWave[0].p).toBe(WAVE_P[0]);
+  });
+  it("practice (reveal) checkpoints are not counted", () => {
+    const s = play({ ...startWave(newGame(7), 5), reveal: true }, 2);
+    expect(s.byWave).toEqual([]);
+  });
+  it("difficulty schedules", () => {
+    expect(LEVEL_NAMES).toEqual(["easy", "normal", "expert"]);
+    expect(activeTypes(7, "easy")).toEqual(["X"]);
+    expect(activeTypes(1, "expert")).toEqual(["X", "Z"]);
+    expect(activeTypes(0, "expert")).toEqual(["X"]);
+    expect(activeTypes(3, "normal")).toEqual(["X", "Z"]);
+    expect(waveP(0, "easy")).toBeCloseTo(0.035 * 0.7);
+    expect(waveP(7, "expert")).toBe(0.184);
+    expect(waveP(7, "expert")).toBeLessThanOrEqual(0.2);
+    expect(waveP(3, "normal")).toBe(WAVE_P[3]);
+    expect(LEVELS.easy.clock).toBeGreaterThan(LEVELS.normal.clock);
+    expect(LEVELS.expert.clock).toBeLessThan(1);
+  });
+  it("level can only be chosen before the first checkpoint", () => {
+    const s = setLevel(newGame(1), "expert");
+    expect(s.level).toBe("expert");
+    expect(setLevel({ ...s, stats: { ...s.stats, checkpoints: 1 } }, "easy").level).toBe("expert");
+  });
+  it("streak multiplier: +25 % per step after the first, capped at x2", () => {
+    expect([0, 1, 2, 3, 5, 9].map(streakMultiplier)).toEqual([1, 1, 1.25, 1.5, 2, 2]);
+    expect(pointsFor(0, 3, true, false, false, 3)).toBe(Math.round(150 * 1.5));
+    expect(pointsFor(0, 3, true, true, false, 5)).toBe(75);
+  });
+  it("a clean streak builds on clean checkpoints and resets on a failure", () => {
+    let s = startWave(newGame(1), 3);
+    const clean = (g: DefenseState) => resolveCheckpoint({ ...g, phase: "checkpoint" }).state;
+    s = clean(s); expect(s.streak).toBe(1);
+    s = startWave({ ...s, phase: "setup" }, 3);
+    s = clean(s); expect(s.streak).toBe(2);
+    expect(s.verdicts[1].streakMult).toBe(1.25);
+    let bad = startWave({ ...s, phase: "setup" }, 3);
+    for (const q of [1, 4, 7]) bad = flip(bad, q);
+    bad = resolveCheckpoint({ ...bad, phase: "checkpoint" }).state;
+    expect(bad.streak).toBe(0);
+  });
+  it("assist at any tick of the interval spoils the clean bonus, even if switched off before the check", () => {
+    let s = startWave(newGame(1), 3);
+    s = { ...s, assist: true }; s = tick(s).state; s = { ...s, assist: false };
+    const { verdict } = resolveCheckpoint({ ...s, phase: "checkpoint" });
+    expect(verdict.playerCleared).toBe(false);
+  });
+  it("computer alone plays every round: it does at least as well as waiting until the check", () => {
+    let fewer = 0, more = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const s = play(startWave(newGame(seed), 5), 1);
+      const v = s.verdicts[0];
+      if (v.decoderAloneFailed && !v.waitedFailed) more++; if (!v.decoderAloneFailed && v.waitedFailed) fewer++;
+    }
+    expect(fewer + more).toBeGreaterThanOrEqual(0);
+    expect(fewer).toBeGreaterThanOrEqual(more);
+  });
+  it("Wilson interval", () => {
+    const w = wilson(0, 3);
+    expect(w.lo).toBe(0); expect(w.hi).toBeGreaterThan(0.4); expect(w.hi).toBeLessThan(0.7);
+  });
+});

@@ -84,7 +84,7 @@ export const T = {
     alone: "computer alone, same errors",
     cleared: "checks you cleaned yourself",
     correct: "correct",
-    explain: "“Computer alone” replays the exact same errors without your clicks. Fewer losses than the computer means you decoded better than the algorithm.",
+    explain: "“Computer alone” replays the exact same errors and fixes the lights every round, without your clicks. Fewer losses than the computer means you decoded better than the algorithm.",
     assisted: (n: number) => ` ${n} check(s) were played with computer help.`,
   },
 
