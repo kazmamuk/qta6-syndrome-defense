@@ -1,1 +1,42 @@
-/* Syndrome Defense — demo styles */
+/* Syndrome Defense — Quick Demo tour (class prefix demo-) */
+.demo-tour { max-width:1100px; margin:0 auto; min-width:0; }
+.demo-top { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+.demo-h { margin:0; font-size:1.4rem; flex:1 1 auto; min-width:0; }
+.demo-count { font-weight:700; color:var(--violet-ink); font-variant-numeric:tabular-nums; }
+.demo-dots { list-style:none; display:flex; gap:6px; padding:0; margin:10px 0 4px; }
+.demo-dots li { flex:1 1 0; height:6px; border-radius:3px; background:var(--line); }
+.demo-dots li.done { background:var(--violet-deep, #b967ff); opacity:.55; } .demo-dots li.now { background:var(--grad); }
+.demo-stage { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start; margin-top:8px; }
+.demo-stage.demo-nobd { grid-template-columns:minmax(0,1fr); }
+.demo-board { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:8px; box-shadow:var(--shadow); min-width:0; }
+.demo-board .def-lattice { width:100%; height:auto; max-height:62vh; display:block; margin:0 auto; }
+.demo-side { margin:0; min-width:0; overflow-wrap:anywhere; }
+.demo-title { margin:0 0 6px; font-size:1.25rem; }
+.demo-line { margin:6px 0; line-height:1.45; }
+.demo-tech { margin:8px 0 12px; }
+.demo-wide { grid-column:1 / -1; min-width:0; }
+.demo-stat { margin:8px 0; }
+.demo-note { margin:8px 0; padding:8px 12px; border-radius:10px; background:var(--panel-2, #f4efff); border:1px solid var(--line); line-height:1.4; }
+.demo-note.good { border-color:#1c9a5a; background:#1c9a5a1f; } .demo-note.bad { border-color:#d6336c; background:#d6336c1a; }
+.demo-actions { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 2px; }
+.demo-tabs { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 8px; }
+.demo-accept { margin-top:14px; padding-top:10px; border-top:1px solid var(--line); }
+.demo-bars { display:grid; gap:8px; margin:8px 0; }
+.demo-bar { display:grid; grid-template-columns:minmax(0,11rem) minmax(0,1fr) 4.5rem; gap:8px; align-items:center; }
+.demo-bar-label { font-size:.9rem; overflow-wrap:anywhere; }
+.demo-bar-track { height:18px; background:var(--line); border-radius:9px; overflow:hidden; display:block; }
+.demo-bar-fill { display:block; height:100%; border-radius:9px; background:#d6336c; }
+.demo-bar-fill.good { background:#1c9a5a; } .demo-bar-fill.d3 { background:var(--cyan-deep, #0aa); } .demo-bar-fill.d5 { background:var(--violet-deep, #8a4ff0); } .demo-bar-fill.d7 { background:var(--orange-ink, #c25a00); }
+.demo-bar-val { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+.demo-groups { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+.demo-group { margin:0; min-width:0; } .demo-group h4 { margin:0 0 6px; overflow-wrap:anywhere; }
+.demo-verdict { font-weight:700; margin:8px 0 2px; }
+.demo-chart { margin:0; min-width:0; overflow:hidden; }
+.demo-nav { display:flex; justify-content:space-between; gap:12px; margin:16px 0 8px; }
+.demo-nav button { min-width:7rem; }
+@media (max-width:820px) {
+  .demo-stage, .demo-groups { grid-template-columns:minmax(0,1fr); }
+  .demo-bar { grid-template-columns:minmax(0,1fr) 4.5rem; }
+  .demo-bar-label { grid-column:1 / -1; }
+  .demo-skip { flex:1 1 100%; }
+}
