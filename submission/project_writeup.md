@@ -1,136 +1,104 @@
----
-title: "QTA6 — Quantum City: a strategy game about spending a quantum error budget"
-subtitle: "QuantumGrad Qiskit Fall Fest 2026 · Beyond track · McGill University challenge — *Gamifying Quantum Error Detection, Mitigation and Correction*"
----
+# Syndrome Defense: learning quantum error detection, mitigation and correction by playing one loop
 
-**Repository:** <https://github.com/emreq3/quantumgrad> (public) · **Playable build, notebook and release archive:** see `SUBMIT_THIS.md` and the README.
-**AI assistance:** substantial and disclosed in §11 and in the README. **New real-time mode:** Syndrome Defense, see §12.
+**Team:** [team names] · **Track:** Beyond · **Challenge:** McGill University, *Gamifying Quantum Error Detection, Mitigation and Correction* · QuantumGrad Qiskit Fall Fest 2026
 
-## 1. Abstract
+## Abstract
 
-Noisy quantum hardware offers three families of remedies: *detect* errors and discard the affected runs, *mitigate* them by post-processing many noisy runs, or *correct* them with an error-correcting code. Each costs different resources and fails differently. **QTA6** is a browser game in which the player, an engineer in a fictional coastal city whose quantum network is failing, must choose among these remedies under limited qubits, shots and credits. Every number the game shows comes from an executed simulation by a Python scientific engine (Qiskit, Aer, `qiskit-paulice`, Stim, PyMatching); the browser replays precomputed experiments and never invents a result. The 29-mission campaign covers all three pillars and ends in an integrated mission, **N1**, in which detection, mitigation and a surface-code memory share a single budget. Quantitatively, the engine reproduces the textbook trade-offs and several uncomfortable negative results: in 77 of 252 benchmark cells the mitigated estimate was *worse* than doing nothing at a fixed total shot budget, spacetime checks lower fidelity at shallow depth, and the ordering of surface-code distances depends on the round policy, so no threshold is claimed. All noise models are synthetic and nothing ran on quantum hardware.
+Syndrome Defense is a browser game in which the player protects the data qubits of a rotated surface code. Errors are hidden. The player sees only the stabilizer checks that light up (the syndrome) and fixes qubits by clicking them before an error chain crosses the code. At every checkpoint a Union-Find decoder that we implemented judges the result. Every number in the game is computed live in the browser; nothing is replayed from stored results. A six-district campaign adds one idea per district (hidden errors, detection, mitigation, code size and threshold, resource limits, leakage). An Endless mode and a three-minute Quick Demo complete it. We checked the model against a Qiskit Aer stabilizer simulation (330 000 shots, 0 syndrome mismatches). The game reproduces a real result: once the noise is high enough, a bigger code is worse than a smaller one.
 
-## 2. Motivation
+## The challenge and our idea
 
-Textbook treatments present detection, mitigation and correction separately. In practice a team with a fixed device, a fixed shot allowance and a fixed time budget must *choose*, and the interesting facts live in the trade-offs: post-selection raises the fidelity of the kept shots only by discarding others; zero-noise extrapolation removes bias by amplifying shot noise; a larger code distance helps only if the physical error rate and the number of rounds allow it. A game is a natural way to let a learner feel those trade-offs, provided the game is *honest*: its feedback must come from real simulations, with the failures included.
+The challenge asks for a game that teaches error detection, mitigation and correction. These are usually presented as separate topics. In practice they are parts of one job: you measure, you decide whether to trust what you measured, and you fix what you believe is broken. Our idea is to let the player do that one job and to introduce each pillar as a new difficulty in it:
 
-## 3. The challenge
+- **Detection:** you cannot see errors, only the checks they trigger. You may also watch single qubits and throw away a round that looks bad.
+- **Mitigation:** the lights themselves can lie (readout errors). You learn to trust a light only if it persists, or to measure again.
+- **Correction:** you choose the code size and learn why a bigger code helps only below a threshold.
 
-The McGill University prompt asks for a quantum game for error detection, mitigation and correction. The event rules we targeted are the published ones: technical execution 35 %, originality 20 %, impact 15 %, presentation 15 % and personal work 15 % (AI assistance is allowed and must be disclosed); the project must use Qiskit (or run on hardware) in a meaningful way, live in a public repository and include a short write-up, a README (problem, quantum approach, how to run, what comes next, AI assistance) and a demo or runnable notebook. The mapping of each requirement to code, tests and documents is in `docs/implementation_traceability.md`.
+## The game
 
-## 4. The game
+**Core loop.** A grid of qubits is hit by hidden errors every round. A tile lights up when an odd number of its corner qubits are broken, so a chain of errors lights only its two ends, and a chain that crosses the whole code lights nothing and corrupts the data. The player clicks qubits to fix them. Every six rounds a checkpoint runs the decoder on what remains and checks whether the remaining error is a logical operator. If it is, the player loses a heart. An animation shows the decoder at work: lit tiles seed clusters, clusters grow and merge, and a path is fixed inside each one.
 
-![Quick Demo: a guided path through six missions of the real campaign.](screenshots/04_quick_demo.webp){width=74%}
+**The six districts.** Each adds one new idea to the previous ones.
 
-**Structure.** Six districts hold 29 missions (tutorial, detection, mitigation, correction, optimization and the integrated finale). A **Quick Demo** offers a guided, separately saved path through six of them — a tutorial on measurement bases (A2), sentinel-qubit detection (D1), a shot-budget split (M2), a hand-decoded surface-code puzzle (C3), a code-distance decision under a qubit budget (C6) and the finale N1 — so that a first-time player reaches an interactive mission from the title screen in one click.
-
-**Three levels of information.** The *Game view* shows the objective, the resources, one action and a short result. *Scientific details*, one click away, expose baselines, estimator statistics and derivations with typeset mathematics. The *Quantum Codex* and its research mode hold definitions, assumptions and references. Nothing important is removed; it is only placed where it does not block play.
-
-**Interaction.** Detection is placed directly on the circuit; mitigation is a visible shot budget with only the settings that were really simulated (nothing is interpolated); the surface-code mission is a puzzle in which the player connects the defects on a lattice and learns that *a cleared syndrome is not yet a saved logical qubit*; optimization and the finale make every spent shot, qubit and credit visible.
-
-![The decoding puzzle: the controls sit beside the lattice; a cleared syndrome is not yet success.](screenshots/08_surface_code.webp){width=74%}
-
-**Quantum Crisis.** The campaign is framed as an emergency at the QTA6 Quantum Research Centre, whose critical processor NEXUS-1 is failing: each of the 29 missions has a code name, an operational objective and a play style (*Qubit Measurement Challenge*, *Error Hunter*, *Quantum Circuit Puzzle*, *Decoherence Control Room*, *Error Mitigation Challenge*, *Surface Code Defense*, and the final *Quantum Meltdown*), and the live visuals show what the player does with the real results: in the Academy experiments a histogram fills as results arrive, a 95 % interval narrows with the data and an interactive Bloch sphere is estimated from the actual counts (the statistics are tested against the Python engine's own numbers); in the repetition-code missions the injected error, the syndrome and the chosen recovery are animated and the health gauge is the real logical fidelity. Each solved mission earns up to three stars (accuracy, resource efficiency, problem solving), Quantum XP and scientific badges, all derived from the executed result; an optional timed challenge never blocks play. The **Circuit Lab** is a free-form puzzle in which gates dragged onto two qubits are simulated exactly and live in the browser. The mission tree, the scientific engine and the scoring are unchanged.
-
-**Opening.** The game opens with a black screen and the GTU QOS GAMES studio logo (5 s), then one short illustrated loading screen (about 11 s, skippable at once by any key or tap): four stylized portraits — Niels Bohr, Richard Feynman, John Stewart Bell and Peter Shor — each in front of a background (with every formula typeset as LaTeX) that shows the idea the game borrows from them (quantized atomic levels and Balmer lines; Feynman diagrams and a CNOT circuit; an entangled pair and the CHSH bound 2 against 2√2; the [[9,1,3]] code with its stabilizer checks and one flipped qubit). Its four-segment loading bar (0 → 25 → 50 → 75 → 100 %) shows the progress of the sequence; the real loading (data, fonts, lazy screens, mathematics renderer) runs in parallel and the menu opens only when all of it has finished, so the bar never claims that something has loaded that has not. Sound is off until the player turns it on; the original 90 BPM groove that accompanies the posters continues, without restarting, under the main menu. The portraits are original vector drawings made by the AI coding assistant after looking at openly licensed photographs (provenance in `docs/portrait_provenance.md`); they are illustrations, imply no endorsement by the people shown, and use no artwork from any commercial game.
-
-## 5. Scientific methods
-
-**Detection.** Spacetime Pauli checks are placed by `qiskit-paulice` [2,3] around a Clifford payload. The engine simulates the circuit exactly with a density matrix and reports the *post-selected* fidelity and the *acceptance*,
-$$\kappa=\operatorname{Tr}[\Pi_{\mathrm{acc}}\rho],\qquad F_{\mathrm{ps}}=\frac{\langle\psi|\operatorname{Tr}_{\mathrm{anc}}[\Pi_{\mathrm{acc}}\rho]|\psi\rangle}{\kappa},$$
-with the overhead $1/\kappa$ and explicit handling of $\kappa=0$ (fidelity undefined, overhead infinite). Four baselines are never merged: the original circuit, a matched skeleton, the protected circuit before post-selection and the post-selected result. Non-Clifford T gates are tracked separately: a T gate placed without regard to the checks invalidates them.
-
-**Mitigation.** Readout errors are corrected by calibration and inversion [11] (negative quasi-probabilities are not silently clipped). Zero-noise extrapolation folds the circuit to noise scales $\lambda_i$ and combines the measured values, $\hat E(0)=\sum_i\gamma_i\hat E(\lambda_i)$ [9,10,12]. For scales $(1,3)$ the weights are $\gamma=(\tfrac32,-\tfrac12)$ and $\sum_i\gamma_i^2=\tfrac52$; for $(1,3,5)$ they are $\gamma=(\tfrac{15}{8},-\tfrac54,\tfrac38)$ and $\sum_i\gamma_i^2=\tfrac{167}{32}\approx5.22$. These sums multiply the shot-noise variance *of one noise level measured with the same number of shots*, assuming equal per-shot variance. Under a **fixed total budget** $N$ split evenly over $k$ levels the relevant factor, against spending all $N$ shots at the native noise level, is $k\sum_i\gamma_i^2$ — $5$ for scales $(1,3)$ and $\tfrac{501}{32}\approx15.7$ for $(1,3,5)$. The two numbers are quoted with their assumptions in the game and are unit-tested against the analytic values. Estimators are compared by $\mathrm{MSE}=\mathrm{Bias}^2+\mathrm{Var}$ over repeated trials, with calibration and pilot shots charged to the same budget; uniform, Neyman and adaptive shot allocations are implemented. A single-run error is never presented as an MSE.
-
-**Correction.** The repetition code and the rotated surface code ($d=3,5,7$, $n_{\mathrm{phys}}=2d^2-1$) are simulated with Stim [4] under circuit-level noise (the code and its matching-graph decoding follow [7,8]) and decoded by minimum-weight perfect matching with PyMatching [5,6]; logical failure rates carry 95 % Wilson intervals. The manual decoder works on the code-capacity and phenomenological graphs with edge weights $w_e=\ln\frac{1-p_e}{p_e}$, and a valid path is judged twice: does it clear the syndrome, and is the logical class right?
-
-**Optimization.** A ledger tracks ancillas, extra gates, shots, qubit-rounds, qubits and credits. Pareto fronts are exact for the enumerated action spaces; regret is $(x-x^\ast)/\max(x^\ast,10^{-6})$; robustness is assessed under calibration drift.
-
-## 6. How the game uses the engine
-
-A Python pipeline runs every action a mission allows, records the result with its provenance (exact numerical, Monte Carlo, or deterministic rule) and exports one versioned JSON file (3.6 MB, 180 kB compressed). The browser replays it and labels it as *precomputed*; an optional FastAPI service reruns the same functions live for the Sandbox. The finale **N1** enumerates 768 executed plans (512 feasible, 36 successful) over detection, mitigation and code-distance choices that share one shot, qubit and credit budget: the cheapest winning plan reaches a post-selected fidelity of 0.944 (acceptance $\ge 0.6$), a mitigated MSE of $0.49\times$ the unmitigated one and a logical failure probability of 0.0033, inside the shared budget. A feasible plan that misses a target produces an informative alternate ending and an immediate retry.
-
-![N1: each subsystem is judged against its own scientific target inside one shared budget.](screenshots/10b_final_mission_restored.webp){width=74%}
-
-## 7. Experimental results
-
-All results below use synthetic noise (profile *gate-dominated*: two-qubit error 1 %) and are reproducible with `python -m qta6.cli benchmark --profile standard`; the committed files are regenerated and compared with no tolerance loosened.
-
-**Detection** (n = 4, depth 6, $p_2=0.01$, 4 checks, 1 % ancilla readout error; mean over five payload seeds — a documented configuration, not a guarantee): the post-selected fidelity rises from 0.9126 to 0.9583 while the acceptance falls to 0.82. At shallow depth the checks do not help: in 9 of 215 protected runs the post-selected fidelity was not above the unprotected one (all at depth 2), because the checks are themselves noisy circuits. With three checks and eight T gates placed blindly the checks are fully invalidated and the fidelity of the kept shots is 0.291 against 0.906 unprotected.
-
-![Post-selected fidelity versus acceptance for 0–4 checks.](figures/detection_fidelity_vs_acceptance.png){width=58%}
-
-**Mitigation** (fixed total shots): in **77 of 252** benchmark cells the mitigated estimate had a larger MSE than the unmitigated one. For the gate-dominated profile at 2000 shots the unmitigated MSE is $1.85\times10^{-3}$, uniform three-point Richardson $5.92\times10^{-3}$ and adaptive allocation $1.22\times10^{-2}$; adaptive allocation is 4.65× and 2.06× *worse* than uniform at 1000 and 2000 shots and better from 4000 shots on, because the pilot shots it needs are charged to the budget.
-
-![MSE versus total shots for the mitigation strategies.](figures/mitigation_mse_vs_shots.png){width=58%}
-
-**Correction** (logical failure per memory experiment, 95 % Wilson intervals):
-
-| $p$ | rounds | $d=3$ | $d=5$ | $d=7$ |
+| # | District | Pillar | New idea | New tool |
 |---|---|---|---|---|
-| 0.001 | $d$ | $8.5\times10^{-4}$ (51/60 000) | $1.8\times10^{-4}$ (11) | $1.7\times10^{-5}$, **one** failure |
-| 0.001 | 3 | $8.2\times10^{-4}$ (164/200 000) | $6.5\times10^{-5}$ (13) | $5.0\times10^{-6}$, **one** failure |
-| 0.01 | $d$ | $5.9\times10^{-2}$ | $8.3\times10^{-2}$ | $1.0\times10^{-1}$ |
-| 0.01 | 3 | $5.9\times10^{-2}$ | $4.9\times10^{-2}$ | $3.8\times10^{-2}$ |
+| 1 | Quantum Academy | basics | Hidden errors; chains light only their ends (d = 3, slow clock) | Decoder hint |
+| 2 | Neon Labs | detection | Alarm on one watched qubit; throw a bad round away | Sentinel, Discard round |
+| 3 | Sunset Bay | mitigation | Fake or missing lights from readout errors | Re-measure |
+| 4 | Quantum Core | correction | Code size 3, 5 or 7; threshold; phase flips | Decoupling shield |
+| 5 | Circuit Harbor | resources | A hidden hot qubit; cosmic-ray bursts; every tool costs credits | Calibrate |
+| 6 | Nexus Central | final | Everything together, plus leakage | Reset |
 
-A larger distance helps at the low error rate; where the ordering reverses depends on the round policy, so **no threshold is claimed**, and the $d=7$ entries rest on a single observed failure, so the ratio of point estimates is not a precise suppression factor.
+**Tools and shop.** Between waves the player buys tools with the credits earned and carries up to three (keys 1, 2, 3). Each district gives up to three stars. Each tool stands for a real technique (see the mechanics table below).
 
-![Logical failure probability versus code distance.](figures/correction_logical_vs_distance.png){width=58%}
+**Endless mode** is the original 8-wave game with Easy, Normal and Expert difficulty. **Quick Demo** is a guided tour of about three minutes for a first-time player. Circuit Lab (an exact two-qubit simulator with drag-and-drop gates), a plain-language Codex (including a Union-Find page), Settings and Credits are also included.
 
-## 8. Resource optimization
+## Scientific model
 
-Under calibration drift (true noise = estimate drifted by ×2.5; out-of-sample seeds) the strategy that looks best on the stale calibration has a regret of 129 % relative to the best strategy under the true noise, whereas the robust choice has 0 %; buying a fresh calibration costs 10 % of the shots. In the finale a random feasible plan scores 55.4 on average, a greedy one 67.4 and the best enumerated one 67.4 (the score is a pedagogical weighting of the three real outcomes and the remaining credits, not a physical quantity). Optimality claims hold only inside the enumerated action spaces.
+**Code and noise.** We use a rotated surface code of distance d = 3, 5 or 7 under code-capacity noise: independent bit flips (and, in some waves, phase flips) on the data qubits. A checkpoint interval has K = 6 rounds and a stated effective error rate p_eff. The per-round flip probability is chosen so that the interval has exactly that rate:
 
-![Regret of strategies chosen on stale versus robust information.](figures/optimization_drift_regret.png){width=58%}
+p_t = (1 − (1 − 2 p_eff)^(1/6)) / 2.
 
-## 9. Verification
+The checkpoint is an idealised perfect readout of the data qubits, as in a memory experiment. The code is then re-encoded, so each interval is an independent trial.
 
-* **Science.** The engine is checked against analytic and exhaustive references (independent Pauli propagation, exact single-fault classification, coefficient identities such as $\sum_i\gamma_i^2=\tfrac{167}{32}$). A text audit found and corrected a wrong variance statement in 1 184 mitigation explanations before release; the corrected wording is covered by analytic tests.
-* **Software.** 282 Python tests and 253 frontend tests pass; the type check and production build pass; CI runs the Python, frontend and three-engine browser suites on Linux and a smoke subset (Python unit and physics tests, frontend tests, production build) on Windows and macOS.
-* **Browsers.** The production build is exercised end to end in Chromium, Firefox and WebKit (Playwright builds — WebKit is not Safari): all 29 missions through the real interface, Quick Demo, the finale along both its success and its failure path, mathematics (no raw LaTeX in any of the more than 180 audited screen states), keyboard-only play, 200 screen/viewport layouts, axe-core accessibility scans, the opening sequence (order and timing of the four posters, real loading progress, skip, reduced motion, phone layout, hand-off to the menu) and audio lifecycle checks. Audits found and fixed real defects, among them raw LaTeX shown in the finale and a sticky HUD covering the board on phones.
-* **Not done.** No human playtest, no human listening review of the algorithmic soundtrack (including the opening groove), no review of the portraits by anyone but the assistant, no screen-reader or physical-device test, no quantum-hardware run.
+**Decoder.** We wrote a Union-Find decoder after Delfosse and Nickerson (*Quantum* 5, 595, 2021): clusters grow by half-edges around lit checks and merge, and a peeling step then picks the correction inside each cluster (`frontend/src/defense/code.ts`). One simplification: both opposite boundaries are merged into one virtual boundary node. An independent review estimated that at d = 3 this turns 24 of the 36 weight-2 errors into failures, against 21 for single-boundary Union-Find and 18 for matching. We kept the validated implementation and document the difference.
 
-## 10. Limitations and future work
+**Three fair frames.** Every error is applied identically to three frames, so the comparison is fair:
 
-Noise is synthetic; campaign outcomes are precomputed; the manual decoder is a simplified model; $d=7$ results rest on very few failures; the game does not establish educational impact. Future work: a human playtest and listening review, a hardware adapter (an isolated IQM environment and a fake-backend run exist; hardware needs the owner's credentials and budget), further mitigation and decoding methods (a small validated set — probabilistic error cancellation in a toy model, Pauli twirling, exact decoder comparison — is documented but not part of the game), correlated noise, and an offline-installable version.
+1. *The player*, who acts as they like.
+2. *The computer alone*, which decodes every round. When lights can lie it sees the same noisy lights as the player and acts only on lights present in two consecutive rounds (a two-round persistence filter). It does not use the player's Re-measure.
+3. *Waited*, where nobody acts until the checkpoint and the decoder runs once. This is the regime that the Qiskit numbers describe.
 
-## 11. AI assistance
+The end screen compares the player's failure rate per wave with the computer and with the Qiskit curves.
 
-An AI coding assistant wrote the code, tests, scripts, documentation and procedural artwork and audio of this repository, working inside the repository under the project owner's Git identity. The competition asks teams to disclose AI assistance and says that work substantially one's own is rewarded; the team's own contribution and the review of every claim are described in the README and must be confirmed by the team. No image- or audio-generation model was used. Results were produced by running the engine, not typed in.
+## Campaign mechanics and their real counterparts
 
-## 12. Syndrome Defense (real-time mode)
-
-**Problem.** In real error correction nobody sees the errors, only the syndrome (the stabilizer checks that fire). Syndrome Defense turns reading that pattern into an arcade game on a rotated surface code (d = 3, 5, 7): bit flips (blue) and, from wave 4, phase flips (pink) hit hidden data qubits; the player clicks qubits to put the lights out; every 6 rounds a checkpoint judges the data and a failure (an error chain from edge to edge) costs a heart.
-
-**Quantum approach.** Our own Union-Find decoder (Delfosse and Nickerson 2021, `frontend/src/defense/code.ts`) runs live in the browser at each checkpoint, animated with step-through controls. "You vs the computer" replays the same errors with Union-Find fixing the lights every round, so both sides have the same information. The code-size chooser shows the chance to lose a heart if nobody fixes anything until the check.
-
-**Qiskit usage.** `scripts/defense_qiskit_validation.py` builds syndrome-extraction circuits, simulates them with Qiskit Aer (stabilizer method, Qiskit 2.6.2, Aer 0.18.4) and decodes every shot with a Python port of the game's decoder: 10 000 shots per point, 330 000 shots, fixed seeds, **0 syndrome mismatches**; the TypeScript decoder agrees statistically at all 5 cross-checked points. The measured rates drive the chooser and the end-of-game chart.
-
-**Results** (logical failure per decoding round, bit flips, `results/defense/uf_qiskit_sweep.json`):
-
-| p | d = 3 | d = 5 | d = 7 |
+| Mechanic | Game rule | Real effect or technique | Simplification we make |
 |---|---|---|---|
-| 0.02 | 0.86 % | 0.24 % | 0.11 % |
-| 0.08 | 10.19 % | 8.71 % | 8.75 % |
-| 0.11 | 16.56 % | 16.43 % | 19.19 % |
+| Fake lights | Each round each check shows the wrong value with probability q (Sunset Bay: 0.06), with a fresh mask every round | Readout errors; repeated checks decoded in space and time | Only the displayed syndrome is noisy; the checkpoint readout is perfect; no full space-time decoding graph |
+| Re-measure | True lights for 2 rounds | Repeat the measurement and take the persistent value | Clean view instead of a simulated majority vote |
+| Discard round | Throw away the current round and re-encode | Post-selection, paid for by acceptance rate | Limited by item count, not by a measured acceptance |
+| Sentinel | A watched qubit flashes when hit, with the error type; up to 3 per wave | Heralded error detection (erasure qubits) | Real heralding gives the location, not the Pauli type. Flag qubits (Chao and Reichardt 2018) are a different technique that catches faults spreading through gates |
+| Decoupling shield | Phase-flip rate halved for 6 rounds | Dynamical decoupling suppresses slow dephasing (Viola and Lloyd 1998) | A fixed factor on memoryless noise; a teaching abstraction |
+| Hot qubit + Calibrate | One hidden qubit with its error rate multiplied by 5; Calibrate finds and resets it | A defective or drifting qubit, for example one coupled to a two-level defect | One qubit, one fixed multiplier |
+| Cosmic-ray burst | A 3×3 patch flips with probability ½, two rounds after a warning | Correlated bursts from cosmic rays (McEwen et al., *Nat. Phys.* 18, 107, 2022) | Real bursts come with no warning and cover more of the chip; the warning is a game aid |
+| Leakage + Reset | A leaked qubit gets a random X and Z every round until reset; at most one at a time | Leakage out of the qubit subspace, removed by reset or leakage reduction (McEwen et al., *Nat. Commun.* 12, 1761, 2021) | Real leakage is hidden and spreads through gates; the grey colour is a game aid |
 
-**Insight.** d = 7 stops beating d = 3 between p = 0.08 and 0.11, consistent with the published Union-Find code-capacity threshold of about 9.9 % (a finite-size crossing, not a threshold estimate). Fixing the lights every round splits the errors over 6 rounds (about p/6 each) and stays below threshold: measuring often is what makes error correction work.
+## Validation
 
-**Limitations.** Code-capacity noise only (perfect measurements, no measurement errors, no circuit-level noise); our Union-Find merges both boundaries into one node; synthetic noise, no hardware; no human playtest yet. An independent review by a second AI (Gemini) found documentation errors that we fixed. Claude Code wrote the code under a team member's direction (see section 11).
+- **Qiskit Aer sweep.** We built the Z-memory syndrome-extraction circuit (data qubits, one ancilla per Z-plaquette, CNOTs, Z measurement) in Qiskit with bit-flip noise and ran it on Aer's stabilizer simulator for d = 3, 5, 7 and 11 values of p from 0.01 to 0.20, with 10 000 shots per point and 330 000 in total. The syndrome was decoded by a Python port of our decoder. There were **0 syndrome mismatches** against the parity recomputed from the data bits, and the measured flip rate matched p at every point. The TypeScript decoder agreed statistically with the Python one at the 5 points we checked. Script: `scripts/defense_qiskit_validation.py`; report: `docs/defense_mode_validation.md`.
+- **Unit tests.** They cover the stabilizer algebra and logical operators, the decoder clearing every syndrome and correcting every error of weight ≤ (d − 1)/2, threshold behaviour, every campaign mechanic (37 mechanics tests) and the shop.
+- **Balance simulation.** A bot cleaned the lights it saw with Union-Find every 1, 2 or 3 rounds, used no tools, and played 60 seeds per setting. With the smallest allowed code its win rates were 100 % in the first three districts, 95–98 % in Quantum Core, 88–92 % in Circuit Harbor, and 58 %, 68 % and 75 % in Nexus Central (acting every 1, 2 and 3 rounds). The last district is meant to need the tools.
+- **Browser layout audit.** Every screen is checked at 390, 768, 1280 and 1920 px width, together with end-to-end gameplay, keyboard-use and accessibility scripts.
+- **Independent review.** Google Gemini did a read-only scientific review (29 Nov 2026). Its valid findings were fixed: the computer-alone baseline, the cosmic-ray timing, the hot-qubit rate scaling, the leakage timing, the discard reset, shield carry-over, no healing in practice mode, and the wording of the sentinel, cosmic warning and leakage.
 
-**Run it.** Menu, then *Syndrome Defense* (`cd frontend && npm run build && npx vite preview`); `?wave=5` starts above threshold, `?demoSummary=1` shows the end screen. Slides: `submission/presentation/Syndrome_Defense.pptx` (`python scripts/build_defense_presentation.py`), demo video: `submission/demo/Syndrome_Defense_demo.mp4`.
+## Results and what the player learns
+
+- **Threshold.** At low p a larger code is better. At p = 0.05 the failure rates are 0.0508 (d = 3), 0.0295 (d = 5) and 0.0240 (d = 7); at p = 0.11 they are 0.1656, 0.1643 and 0.1919. The d = 7 and d = 3 curves cross between p = 0.08 and 0.11 (about 0.093 by interpolation), consistent with the published Union-Find code-capacity threshold of about 9.9 %. This is a finite-size crossing, and we do not claim a threshold value. For the "wait until the check" strategy, above roughly 8–11 % a bigger code is worse, and the code-size chooser in the game shows this.
+- **Measuring every round.** If the player fixes lights every round, the same errors are spread over six rounds and each round sees about p/6, which is well below threshold. Frequent measurement is what makes error correction work.
+- **Acting on every round is worse when lights can lie.** In the balance simulation of Sunset Bay with d = 5, the bot that acts every round keeps 1.0 star on average and the bot that acts every third round keeps 2.0.
+- **Union-Find is not optimal.** At d = 3 it beats an unprotected qubit only below about p = 5 % (at p = 0.02: 0.0086 against 0.02). The game shows this instead of hiding it.
+
+## Limitations and future work
+
+- Code-capacity noise only. Readout errors change only what the player sees; we do not decode in space and time, and there is no circuit-level or correlated gate noise in the base model.
+- Campaign mechanics are teaching models with fixed parameters, not calibrated device noise.
+- The Qiskit validation covers bit-flip noise for one round; phase flips rely on the symmetry of the code.
+- No quantum-hardware run, no human playtest and no screen-reader test have been done. No licence has been chosen.
+- Future work: space-time (3D) decoding with measurement errors, comparison with minimum-weight matching, circuit-level noise, a classroom playtest.
+
+The repository also keeps an earlier Python engine (`src/qta6`: Qiskit, Stim, PyMatching). It is background only and is not used by the game.
+
+## AI assistance
+
+AI coding assistants wrote the code, tests, documentation, procedural artwork and audio. The Syndrome Defense game and campaign were written on 28–29 Nov 2026 by Claude Code (Claude Opus 5.5) as coordinator, with sub-agents on Claude Opus 5.5 and Claude Sonnet 5.5. Google Gemini did read-only reviews. A team member directed the work: chose the direction, reported defects found while playing, chose features and decides what is submitted. No number was typed by hand; all come from running the code. [The team must add what each member actually did.]
 
 ## References
 
-1. A. Javadi-Abhari *et al.*, *Quantum computing with Qiskit*, arXiv:2405.08810 (2024).
-2. S. Martiel and A. Javadi-Abhari, *Low-overhead error detection with spacetime codes*, arXiv:2504.15725 (2025).
-3. E. van den Berg *et al.*, *Single-shot error mitigation by coherent Pauli checks*, Phys. Rev. Research **5**, 033193 (2023).
-4. C. Gidney, *Stim: a fast stabilizer circuit simulator*, Quantum **5**, 497 (2021).
-5. O. Higgott, *PyMatching: a Python package for decoding quantum codes with minimum-weight perfect matching*, ACM Trans. Quantum Comput. **3**, 1 (2022).
-6. O. Higgott and C. Gidney, *Sparse Blossom*, Quantum **9**, 1600 (2025).
-7. E. Dennis *et al.*, *Topological quantum memory*, J. Math. Phys. **43**, 4452 (2002).
-8. A. G. Fowler *et al.*, *Surface codes: towards practical large-scale quantum computation*, Phys. Rev. A **86**, 032324 (2012).
-9. K. Temme, S. Bravyi and J. M. Gambetta, *Error mitigation for short-depth quantum circuits*, Phys. Rev. Lett. **119**, 180509 (2017).
-10. T. Giurgica-Tiron *et al.*, *Digital zero noise extrapolation for quantum error mitigation*, IEEE QCE (2020), doi:10.1109/QCE49297.2020.00045.
-11. S. Bravyi *et al.*, *Mitigating measurement errors in multiqubit experiments*, Phys. Rev. A **103**, 042605 (2021).
-12. A. Kandala *et al.*, *Error mitigation extends the computational reach of a noisy quantum processor*, Nature **567**, 491 (2019).
+1. N. Delfosse and N. H. Nickerson, "Almost-linear time decoding algorithm for topological codes", *Quantum* 5, 595 (2021).
+2. A. G. Fowler, M. Mariantoni, J. M. Martinis and A. N. Cleland, "Surface codes: Towards practical large-scale quantum computation", *Phys. Rev. A* 86, 032324 (2012).
+3. M. McEwen et al., "Resolving catastrophic error bursts from cosmic rays in large arrays of superconducting qubits", *Nat. Phys.* 18, 107 (2022).
+4. R. Chao and B. W. Reichardt, "Quantum error correction with only two extra qubits", *Phys. Rev. Lett.* 121, 050502 (2018) (flag qubits, cited only for contrast).
+5. L. Viola and S. Lloyd, "Dynamical suppression of decoherence in two-state quantum systems", *Phys. Rev. A* 58, 2733 (1998).
+6. M. McEwen et al., "Removing leakage-induced correlated errors in superconducting quantum error correction", *Nat. Commun.* 12, 1761 (2021).
+7. Qiskit and Qiskit Aer, <https://qiskit.org>.
