@@ -177,3 +177,8 @@
 .def-result-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:10px; }
 .def-result-actions button { max-width:100%; white-space:normal; }
 @media (max-width:480px) { .def-result-stars.stars.big { font-size:2.6rem; } .def-result-actions button { width:100%; } }
+
+/* game header: keep the back button, title and the two round icon buttons on one line on phones */
+.row.def-head { flex-wrap: nowrap; }
+.def-head h2 { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .def-head h2 { font-size: 1.35rem; } .def-head > button { flex: none; } }
