@@ -94,10 +94,13 @@ async function layoutRun(browser, vp, name) {
     await audit(page, "running-reveal", name);
     await page.getByLabel(/Show errors/).uncheck();
     let sawVerdict = false, summary = false;
-    for (let round = 0; round < 14 && !summary; round++) {
+    for (let round = 0; round < 20 && !summary; round++) {
+      // random noise can break the planted chain, so a check may pass; after 3 passed checks the wave ends and the size chooser opens again
+      if (await page.getByRole("button", { name: /^Size 3:/ }).count()) { await page.getByRole("button", { name: /^Size 3:/ }).click(); await page.waitForTimeout(150); }
       if (!(await page.locator(".def-verdict").count())) for (const q of [1, 4, 7]) await page.locator("g.def-q").nth(q).click({ force: true }).catch(() => {});
       await Promise.race([page.locator(".def-verdict").getByRole("button", { name: /Continue/ }).waitFor({ timeout: 30000 }), page.getByRole("button", { name: /Play again/ }).waitFor({ timeout: 30000 })]).catch(() => {});
       if (await page.getByRole("button", { name: /Play again/ }).count()) { summary = true; break; }
+      if (!(await page.locator(".def-verdict").getByRole("button", { name: /Continue/ }).count())) continue;
       if (!sawVerdict) { sawVerdict = true; await page.waitForTimeout(300); await audit(page, "verdict", name); }
       await page.locator(".def-verdict").getByRole("button", { name: /Continue/ }).click();
       await page.waitForTimeout(150);
@@ -119,6 +122,9 @@ async function gameplay(browser) {
     await page.getByLabel(/Show errors/).check();
     await page.getByRole("button", { name: /Pause/ }).click(); // freeze random noise so lit counts are deterministic
     const q = page.locator("g.def-q").nth(4);
+    // clear every other (random) error first: a neighbouring error shares a tile with the middle qubit, and two errors on one tile cancel,
+    // so with a dirty board fixing the middle error can legitimately leave the lit count unchanged
+    for (let k = 0; k < 9; k++) { if (k !== 4 && (await hasErr(page.locator("g.def-q").nth(k)))) { await page.locator("g.def-q").nth(k).click({ force: true }); await page.waitForTimeout(80); } }
     // make sure the middle qubit carries an error, then fix it and undo
     if (!(await hasErr(q))) { await q.click({ force: true }); await page.waitForTimeout(150); }
     record("clicking a quiet qubit makes a visible error (.err)", await hasErr(q));
