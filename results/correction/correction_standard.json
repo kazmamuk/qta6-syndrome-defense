@@ -1,0 +1,904 @@
+{
+ "meta": {
+  "benchmark": "correction",
+  "profile": "standard",
+  "qta6": "0.1.0",
+  "source_revision": "ca36e31",
+  "software": {
+   "python": "3.12.3",
+   "qiskit": "2.6.2",
+   "qiskit-aer": "0.18.4",
+   "qiskit-paulice": "0.3",
+   "stim": "1.16.0",
+   "pymatching": "2.4.0",
+   "sinter": "1.16.0",
+   "numpy": "2.5.5",
+   "scipy": "1.18.1",
+   "networkx": "3.7",
+   "pandas": "3.1.1",
+   "matplotlib": "3.11.2",
+   "pydantic": "2.14.4",
+   "fastapi": "0.165.0"
+  },
+  "machine": {
+   "cpu_count": 4,
+   "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39"
+  },
+  "result_kind": "exact_numerical + monte_carlo (see per-row kind)",
+  "seconds": 5.190491814999859
+ },
+ "rows": [
+  {
+   "distance": 3,
+   "rounds": 3,
+   "p": 0.001,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 60000,
+   "failures": 51,
+   "estimate": {
+    "failures": 51,
+    "trials": 60000,
+    "p": 0.00085,
+    "wilson95": [
+     0.0006466004393090942,
+     0.0011173109411536178
+    ],
+    "clopper_pearson95": [
+     0.0006329442801049934,
+     0.0011174434757691347
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 0.00028349404069677453,
+   "active_qubits": 17,
+   "index_space_qubits": 26,
+   "qubit_rounds": 51,
+   "sample_seconds": 0.004929500000343978,
+   "decode_seconds": 0.00408696999966196,
+   "decode_us_per_shot": 0.06811616666103266,
+   "throughput_shots_per_s": 14680802.64963107,
+   "build_seconds": 0.002389833000052022,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 60000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  },
+  {
+   "distance": 3,
+   "rounds": 3,
+   "p": 0.002,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 60000,
+   "failures": 190,
+   "estimate": {
+    "failures": 190,
+    "trials": 60000,
+    "p": 0.0031666666666666666,
+    "wilson95": [
+     0.002747807416040923,
+     0.0036491406707597524
+    ],
+    "clopper_pearson95": [
+     0.002732954701856468,
+     0.003649476752010181
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 0.0010577918245260332,
+   "active_qubits": 17,
+   "index_space_qubits": 26,
+   "qubit_rounds": 51,
+   "sample_seconds": 0.005076633999578917,
+   "decode_seconds": 0.006907719000537327,
+   "decode_us_per_shot": 0.11512865000895545,
+   "throughput_shots_per_s": 8685935.255231548,
+   "build_seconds": 0.002165114000035828,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 60000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  },
+  {
+   "distance": 3,
+   "rounds": 3,
+   "p": 0.003,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 30000,
+   "failures": 197,
+   "estimate": {
+    "failures": 197,
+    "trials": 30000,
+    "p": 0.006566666666666667,
+    "wilson95": [
+     0.005713755125182599,
+     0.00754592895116205
+    ],
+    "clopper_pearson95": [
+     0.0056840789122216155,
+     0.007546739133714926
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 0.002198541892673489,
+   "active_qubits": 17,
+   "index_space_qubits": 26,
+   "qubit_rounds": 51,
+   "sample_seconds": 0.0030700010006512457,
+   "decode_seconds": 0.005076075999568275,
+   "decode_us_per_shot": 0.1692025333189425,
+   "throughput_shots_per_s": 5910076.996985768,
+   "build_seconds": 0.0021096240002407285,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 30000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  },
+  {
+   "distance": 3,
+   "rounds": 3,
+   "p": 0.005,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 30000,
+   "failures": 526,
+   "estimate": {
+    "failures": 526,
+    "trials": 30000,
+    "p": 0.017533333333333335,
+    "wilson95": [
+     0.01610873719179263,
+     0.019081472044241453
+    ],
+    "clopper_pearson95": [
+     0.016078349193379093,
+     0.019082784359303585
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 0.00591412232031463,
+   "active_qubits": 17,
+   "index_space_qubits": 26,
+   "qubit_rounds": 51,
+   "sample_seconds": 0.0035458709999147686,
+   "decode_seconds": 0.008636423000098148,
+   "decode_us_per_shot": 0.2878807666699383,
+   "throughput_shots_per_s": 3473660.3336426513,
+   "build_seconds": 0.002036975999999413,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 30000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  },
+  {
+   "distance": 3,
+   "rounds": 3,
+   "p": 0.007,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 30000,
+   "failures": 957,
+   "estimate": {
+    "failures": 957,
+    "trials": 30000,
+    "p": 0.0319,
+    "wilson95": [
+     0.029970576921589137,
+     0.033949286854949925
+    ],
+    "clopper_pearson95": [
+     0.029940189295106365,
+     0.03395112795004778
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 0.010867841838242409,
+   "active_qubits": 17,
+   "index_space_qubits": 26,
+   "qubit_rounds": 51,
+   "sample_seconds": 0.003486442000394163,
+   "decode_seconds": 0.011404998999751115,
+   "decode_us_per_shot": 0.38016663332503714,
+   "throughput_shots_per_s": 2630425.4827777427,
+   "build_seconds": 0.0019318350000503415,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 30000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  },
+  {
+   "distance": 3,
+   "rounds": 3,
+   "p": 0.01,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 30000,
+   "failures": 1759,
+   "estimate": {
+    "failures": 1759,
+    "trials": 30000,
+    "p": 0.058633333333333336,
+    "wilson95": [
+     0.05603089683904423,
+     0.06134878814743685
+    ],
+    "clopper_pearson95": [
+     0.056000989951228125,
+     0.061351542092550955
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 0.020362445679997287,
+   "active_qubits": 17,
+   "index_space_qubits": 26,
+   "qubit_rounds": 51,
+   "sample_seconds": 0.00446792699949583,
+   "decode_seconds": 0.019194103000245377,
+   "decode_us_per_shot": 0.6398034333415126,
+   "throughput_shots_per_s": 1562980.046507851,
+   "build_seconds": 0.0020370309998725133,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 30000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  },
+  {
+   "distance": 3,
+   "rounds": 3,
+   "p": 0.015,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 30000,
+   "failures": 3530,
+   "estimate": {
+    "failures": 3530,
+    "trials": 30000,
+    "p": 0.11766666666666667,
+    "wilson95": [
+     0.11406940604585675,
+     0.12136182926831424
+    ],
+    "clopper_pearson95": [
+     0.11404102899612381,
+     0.12136651987604621
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 0.042777714074404505,
+   "active_qubits": 17,
+   "index_space_qubits": 26,
+   "qubit_rounds": 51,
+   "sample_seconds": 0.004842941999868344,
+   "decode_seconds": 0.027468521000173496,
+   "decode_us_per_shot": 0.9156173666724499,
+   "throughput_shots_per_s": 1092159.2756963696,
+   "build_seconds": 0.0019565089996831375,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 30000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  },
+  {
+   "distance": 5,
+   "rounds": 5,
+   "p": 0.001,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 60000,
+   "failures": 11,
+   "estimate": {
+    "failures": 11,
+    "trials": 60000,
+    "p": 0.00018333333333333334,
+    "wilson95": [
+     0.00010237691938606928,
+     0.0003282864880297467
+    ],
+    "clopper_pearson95": [
+     9.152277842144722e-05,
+     0.00032801024199876304
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 3.66720456278502e-05,
+   "active_qubits": 49,
+   "index_space_qubits": 64,
+   "qubit_rounds": 245,
+   "sample_seconds": 0.03443738400028451,
+   "decode_seconds": 0.0288959269996667,
+   "decode_us_per_shot": 0.48159878332777833,
+   "throughput_shots_per_s": 2076417.2058121574,
+   "build_seconds": 0.011438618999818573,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 60000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  },
+  {
+   "distance": 5,
+   "rounds": 5,
+   "p": 0.002,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 60000,
+   "failures": 56,
+   "estimate": {
+    "failures": 56,
+    "trials": 60000,
+    "p": 0.0009333333333333333,
+    "wilson95": [
+     0.0007188749691721436,
+     0.0012116924079214305
+    ],
+    "clopper_pearson95": [
+     0.0007051045980863311,
+     0.0012118420644606934
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 0.0001868062007518434,
+   "active_qubits": 49,
+   "index_space_qubits": 64,
+   "qubit_rounds": 245,
+   "sample_seconds": 0.03759720300013214,
+   "decode_seconds": 0.054301945000133856,
+   "decode_us_per_shot": 0.9050324166688976,
+   "throughput_shots_per_s": 1104932.797524142,
+   "build_seconds": 0.01175387699959174,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 60000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  },
+  {
+   "distance": 5,
+   "rounds": 5,
+   "p": 0.003,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 30000,
+   "failures": 91,
+   "estimate": {
+    "failures": 91,
+    "trials": 30000,
+    "p": 0.003033333333333333,
+    "wilson95": [
+     0.002471473361978666,
+     0.0037224488088125488
+    ],
+    "clopper_pearson95": [
+     0.0024429325237637274,
+     0.0037229739170098267
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 0.0006081442260337244,
+   "active_qubits": 49,
+   "index_space_qubits": 64,
+   "qubit_rounds": 245,
+   "sample_seconds": 0.019257483999354008,
+   "decode_seconds": 0.04409724400011328,
+   "decode_us_per_shot": 1.4699081333371093,
+   "throughput_shots_per_s": 680314.6246491716,
+   "build_seconds": 0.011792543999945337,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 30000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  },
+  {
+   "distance": 5,
+   "rounds": 5,
+   "p": 0.005,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 30000,
+   "failures": 419,
+   "estimate": {
+    "failures": 419,
+    "trials": 30000,
+    "p": 0.013966666666666667,
+    "wilson95": [
+     0.01269957865773146,
+     0.015358210541564717
+    ],
+    "clopper_pearson95": [
+     0.012669283064027934,
+     0.015359378572426396
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 0.0028250777218629675,
+   "active_qubits": 49,
+   "index_space_qubits": 64,
+   "qubit_rounds": 245,
+   "sample_seconds": 0.022956809000334033,
+   "decode_seconds": 0.0963088959997549,
+   "decode_us_per_shot": 3.210296533325163,
+   "throughput_shots_per_s": 311497.70422117965,
+   "build_seconds": 0.012292351000269264,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 30000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  },
+  {
+   "distance": 5,
+   "rounds": 5,
+   "p": 0.007,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 30000,
+   "failures": 1023,
+   "estimate": {
+    "failures": 1023,
+    "trials": 30000,
+    "p": 0.0341,
+    "wilson95": [
+     0.032105245161620985,
+     0.03621405527309285
+    ],
+    "clopper_pearson95": [
+     0.03207488301701455,
+     0.036215973658362446
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 0.0070140461293116685,
+   "active_qubits": 49,
+   "index_space_qubits": 64,
+   "qubit_rounds": 245,
+   "sample_seconds": 0.02722662699989087,
+   "decode_seconds": 0.12801969700012705,
+   "decode_us_per_shot": 4.267323233337568,
+   "throughput_shots_per_s": 234338.93926471507,
+   "build_seconds": 0.01822077499991792,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 30000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  },
+  {
+   "distance": 5,
+   "rounds": 5,
+   "p": 0.01,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 30000,
+   "failures": 2493,
+   "estimate": {
+    "failures": 2493,
+    "trials": 30000,
+    "p": 0.0831,
+    "wilson95": [
+     0.0800295669510966,
+     0.08627718632478275
+    ],
+    "clopper_pearson95": [
+     0.08000025650140122,
+     0.08628075003395859
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 0.01784976530923077,
+   "active_qubits": 49,
+   "index_space_qubits": 64,
+   "qubit_rounds": 245,
+   "sample_seconds": 0.02541888200039466,
+   "decode_seconds": 0.21681297999975868,
+   "decode_us_per_shot": 7.227099333325289,
+   "throughput_shots_per_s": 138368.09954843752,
+   "build_seconds": 0.011994871999831958,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 30000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  },
+  {
+   "distance": 5,
+   "rounds": 5,
+   "p": 0.015,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 30000,
+   "failures": 5849,
+   "estimate": {
+    "failures": 5849,
+    "trials": 30000,
+    "p": 0.19496666666666668,
+    "wilson95": [
+     0.19052277736473522,
+     0.19948866416621325
+    ],
+    "clopper_pearson95": [
+     0.19049663686135876,
+     0.19949584079254135
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 0.0470550065767491,
+   "active_qubits": 49,
+   "index_space_qubits": 64,
+   "qubit_rounds": 245,
+   "sample_seconds": 0.02639491399986582,
+   "decode_seconds": 0.3131700919998366,
+   "decode_us_per_shot": 10.43900306666122,
+   "throughput_shots_per_s": 95794.58820102033,
+   "build_seconds": 0.01149008699985643,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 30000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  },
+  {
+   "distance": 7,
+   "rounds": 7,
+   "p": 0.001,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 60000,
+   "failures": 1,
+   "estimate": {
+    "failures": 1,
+    "trials": 60000,
+    "p": 1.6666666666666667e-05,
+    "wilson95": [
+     2.94208197400375e-06,
+     9.44093321800882e-05
+    ],
+    "clopper_pearson95": [
+     4.219633773782607e-07,
+     9.28571855419787e-05
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 2.3809863952672927e-06,
+   "active_qubits": 97,
+   "index_space_qubits": 118,
+   "qubit_rounds": 679,
+   "sample_seconds": 0.08549805800021204,
+   "decode_seconds": 0.09219259399969815,
+   "decode_us_per_shot": 1.5365432333283024,
+   "throughput_shots_per_s": 650811.4957715198,
+   "build_seconds": 0.027898068000013154,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 60000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  },
+  {
+   "distance": 7,
+   "rounds": 7,
+   "p": 0.002,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 60000,
+   "failures": 27,
+   "estimate": {
+    "failures": 27,
+    "trials": 60000,
+    "p": 0.00045,
+    "wilson95": [
+     0.0003092996952985509,
+     0.0006546629013360235
+    ],
+    "clopper_pearson95": [
+     0.0002965731201527394,
+     0.0006546593516498954
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 6.4310524027833e-05,
+   "active_qubits": 97,
+   "index_space_qubits": 118,
+   "qubit_rounds": 679,
+   "sample_seconds": 0.08966654699952414,
+   "decode_seconds": 0.18904851200022676,
+   "decode_us_per_shot": 3.1508085333371127,
+   "throughput_shots_per_s": 317378.8535290245,
+   "build_seconds": 0.026045663000331842,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 60000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  },
+  {
+   "distance": 7,
+   "rounds": 7,
+   "p": 0.003,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 30000,
+   "failures": 46,
+   "estimate": {
+    "failures": 46,
+    "trials": 30000,
+    "p": 0.0015333333333333334,
+    "wilson95": [
+     0.00114984111789228,
+     0.0020444651495979496
+    ],
+    "clopper_pearson95": [
+     0.0011228046618208295,
+     0.0020447281865536306
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 0.00021933605794033362,
+   "active_qubits": 97,
+   "index_space_qubits": 118,
+   "qubit_rounds": 679,
+   "sample_seconds": 0.05095070900006249,
+   "decode_seconds": 0.1617242399997849,
+   "decode_us_per_shot": 5.3908079999928304,
+   "throughput_shots_per_s": 185500.94902310192,
+   "build_seconds": 0.02785878499980754,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 30000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  },
+  {
+   "distance": 7,
+   "rounds": 7,
+   "p": 0.005,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 30000,
+   "failures": 321,
+   "estimate": {
+    "failures": 321,
+    "trials": 30000,
+    "p": 0.0107,
+    "wilson95": [
+     0.009596794111692673,
+     0.0119284982315258
+    ],
+    "clopper_pearson95": [
+     0.009566663547031765,
+     0.011929523053572096
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 0.0015427792196172074,
+   "active_qubits": 97,
+   "index_space_qubits": 118,
+   "qubit_rounds": 679,
+   "sample_seconds": 0.0525894999996126,
+   "decode_seconds": 0.29810091999979704,
+   "decode_us_per_shot": 9.936697333326567,
+   "throughput_shots_per_s": 100637.05942276336,
+   "build_seconds": 0.028905262999614934,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 30000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  },
+  {
+   "distance": 7,
+   "rounds": 7,
+   "p": 0.007,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 30000,
+   "failures": 1020,
+   "estimate": {
+    "failures": 1020,
+    "trials": 30000,
+    "p": 0.034,
+    "wilson95": [
+     0.03200816348686503,
+     0.03611116255429542
+    ],
+    "clopper_pearson95": [
+     0.031977800097546735,
+     0.03611307743929084
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 0.005004957988656689,
+   "active_qubits": 97,
+   "index_space_qubits": 118,
+   "qubit_rounds": 679,
+   "sample_seconds": 0.05945536199988055,
+   "decode_seconds": 0.4521670979997907,
+   "decode_us_per_shot": 15.072236599993023,
+   "throughput_shots_per_s": 66347.15381262412,
+   "build_seconds": 0.02699980899978982,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 30000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  },
+  {
+   "distance": 7,
+   "rounds": 7,
+   "p": 0.01,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 30000,
+   "failures": 3093,
+   "estimate": {
+    "failures": 3093,
+    "trials": 30000,
+    "p": 0.1031,
+    "wilson95": [
+     0.09970962829370614,
+     0.10659200369285304
+    ],
+    "clopper_pearson95": [
+     0.09968084951340643,
+     0.10659622113534573
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 0.01622544976155943,
+   "active_qubits": 97,
+   "index_space_qubits": 118,
+   "qubit_rounds": 679,
+   "sample_seconds": 0.06304213900011746,
+   "decode_seconds": 0.7604029219996846,
+   "decode_us_per_shot": 25.346764066656156,
+   "throughput_shots_per_s": 39452.76791034273,
+   "build_seconds": 0.025755230999948253,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 30000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  },
+  {
+   "distance": 7,
+   "rounds": 7,
+   "p": 0.015,
+   "basis": "z",
+   "noise": "circuit",
+   "trials": 30000,
+   "failures": 8168,
+   "estimate": {
+    "failures": 8168,
+    "trials": 30000,
+    "p": 0.27226666666666666,
+    "wilson95": [
+     0.26725907488186185,
+     0.2773325728658641
+    ],
+    "clopper_pearson95": [
+     0.2672352555032583,
+     0.2773422103474513
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 0.053133200068150865,
+   "active_qubits": 97,
+   "index_space_qubits": 118,
+   "qubit_rounds": 679,
+   "sample_seconds": 0.07679362900034903,
+   "decode_seconds": 1.2384660789998634,
+   "decode_us_per_shot": 41.28220263332878,
+   "throughput_shots_per_s": 24223.5136744535,
+   "build_seconds": 0.025179847999879712,
+   "seed": 11,
+   "kind": "monte_carlo",
+   "stopping_rule": "fixed sample of 30000 shots (no adaptive stopping); Wilson and Clopper-Pearson 95% intervals"
+  }
+ ],
+ "x_memory": [
+  {
+   "distance": 3,
+   "rounds": 3,
+   "p": 0.005,
+   "basis": "x",
+   "noise": "circuit",
+   "trials": 20000,
+   "failures": 390,
+   "estimate": {
+    "failures": 390,
+    "trials": 20000,
+    "p": 0.0195,
+    "wilson95": [
+     0.01767388969538746,
+     0.021510656954529077
+    ],
+    "clopper_pearson95": [
+     0.01762874729741174,
+     0.021512703813099162
+    ]
+   },
+   "upper_bound_if_zero": null,
+   "per_round_model_estimate": 0.006586379839051304,
+   "active_qubits": 17,
+   "index_space_qubits": 26,
+   "qubit_rounds": 51,
+   "sample_seconds": 0.0027068280001003586,
+   "decode_seconds": 0.006583412000054523,
+   "decode_us_per_shot": 0.32917060000272613,
+   "throughput_shots_per_s": 3037938.382078224,
+   "build_seconds": 0.0022771320000174455,
+   "seed": 12
+  }
+ ],
+ "repetition_code": [
+  {
+   "error": "none",
+   "syndrome": [
+    0,
+    0
+   ],
+   "recovery_qubit": null,
+   "fidelity": 0.9999999999999998,
+   "corrected": true
+  },
+  {
+   "error": "X0",
+   "syndrome": [
+    1,
+    0
+   ],
+   "recovery_qubit": 0,
+   "fidelity": 0.9999999999999998,
+   "corrected": true
+  },
+  {
+   "error": "X1",
+   "syndrome": [
+    1,
+    1
+   ],
+   "recovery_qubit": 1,
+   "fidelity": 0.9999999999999998,
+   "corrected": true
+  },
+  {
+   "error": "X2",
+   "syndrome": [
+    0,
+    1
+   ],
+   "recovery_qubit": 2,
+   "fidelity": 0.9999999999999998,
+   "corrected": true
+  },
+  {
+   "error": "Y0",
+   "syndrome": [
+    1,
+    0
+   ],
+   "recovery_qubit": 0,
+   "fidelity": 0.20574944137232712,
+   "corrected": false
+  },
+  {
+   "error": "Y1",
+   "syndrome": [
+    1,
+    1
+   ],
+   "recovery_qubit": 1,
+   "fidelity": 0.20574944137232712,
+   "corrected": false
+  },
+  {
+   "error": "Y2",
+   "syndrome": [
+    0,
+    1
+   ],
+   "recovery_qubit": 2,
+   "fidelity": 0.20574944137232712,
+   "corrected": false
+  },
+  {
+   "error": "Z0",
+   "syndrome": [
+    0,
+    0
+   ],
+   "recovery_qubit": null,
+   "fidelity": 0.205749441372327,
+   "corrected": false
+  },
+  {
+   "error": "Z1",
+   "syndrome": [
+    0,
+    0
+   ],
+   "recovery_qubit": null,
+   "fidelity": 0.205749441372327,
+   "corrected": false
+  },
+  {
+   "error": "Z2",
+   "syndrome": [
+    0,
+    0
+   ],
+   "recovery_qubit": null,
+   "fidelity": 0.205749441372327,
+   "corrected": false
+  }
+ ]
+}

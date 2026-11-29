@@ -1,0 +1,545 @@
+{
+ "generated": "2026-11-29T00:43:38.733Z",
+ "tool": "axe-core 4.14.1",
+ "report": [
+  {
+   "viewport": "1280x720",
+   "screen": "intro gate",
+   "violations": [],
+   "passes": 19,
+   "incomplete": []
+  },
+  {
+   "viewport": "1280x720",
+   "screen": "main menu",
+   "violations": [],
+   "passes": 38,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 12
+    }
+   ]
+  },
+  {
+   "viewport": "1280x720",
+   "screen": "city map",
+   "violations": [],
+   "passes": 46,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 15
+    }
+   ]
+  },
+  {
+   "viewport": "1280x720",
+   "screen": "briefing",
+   "violations": [],
+   "passes": 45,
+   "incomplete": [
+    {
+     "id": "aria-prohibited-attr",
+     "nodes": 5
+    },
+    {
+     "id": "color-contrast",
+     "nodes": 19
+    }
+   ]
+  },
+  {
+   "viewport": "1280x720",
+   "screen": "detection",
+   "violations": [],
+   "passes": 39,
+   "incomplete": [
+    {
+     "id": "aria-prohibited-attr",
+     "nodes": 5
+    },
+    {
+     "id": "color-contrast",
+     "nodes": 50
+    }
+   ]
+  },
+  {
+   "viewport": "1280x720",
+   "screen": "detection (after run)",
+   "violations": [],
+   "passes": 43,
+   "incomplete": [
+    {
+     "id": "aria-prohibited-attr",
+     "nodes": 10
+    },
+    {
+     "id": "color-contrast",
+     "nodes": 80
+    }
+   ]
+  },
+  {
+   "viewport": "1280x720",
+   "screen": "result",
+   "violations": [],
+   "passes": 43,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 28
+    }
+   ]
+  },
+  {
+   "viewport": "1280x720",
+   "screen": "mitigation",
+   "violations": [],
+   "passes": 47,
+   "incomplete": [
+    {
+     "id": "aria-prohibited-attr",
+     "nodes": 4
+    },
+    {
+     "id": "color-contrast",
+     "nodes": 39
+    }
+   ]
+  },
+  {
+   "viewport": "1280x720",
+   "screen": "surface code",
+   "violations": [],
+   "passes": 40,
+   "incomplete": [
+    {
+     "id": "aria-prohibited-attr",
+     "nodes": 4
+    },
+    {
+     "id": "color-contrast",
+     "nodes": 34
+    }
+   ]
+  },
+  {
+   "viewport": "1280x720",
+   "screen": "surface code (phenomenological)",
+   "violations": [],
+   "passes": 41,
+   "incomplete": [
+    {
+     "id": "aria-prohibited-attr",
+     "nodes": 4
+    },
+    {
+     "id": "color-contrast",
+     "nodes": 37
+    }
+   ]
+  },
+  {
+   "viewport": "1280x720",
+   "screen": "optimization",
+   "violations": [],
+   "passes": 40,
+   "incomplete": [
+    {
+     "id": "aria-prohibited-attr",
+     "nodes": 3
+    },
+    {
+     "id": "color-contrast",
+     "nodes": 50
+    }
+   ]
+  },
+  {
+   "viewport": "1280x720",
+   "screen": "N1 stage 1",
+   "violations": [],
+   "passes": 40,
+   "incomplete": [
+    {
+     "id": "aria-prohibited-attr",
+     "nodes": 9
+    },
+    {
+     "id": "color-contrast",
+     "nodes": 72
+    }
+   ]
+  },
+  {
+   "viewport": "1280x720",
+   "screen": "codex",
+   "violations": [],
+   "passes": 42,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 386
+    }
+   ]
+  },
+  {
+   "viewport": "1280x720",
+   "screen": "settings",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "nodes": 19,
+     "sample": [
+      ".accent-purple > h3",
+      ".accent-purple > p"
+     ]
+    }
+   ],
+   "passes": 44,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 13
+    }
+   ]
+  },
+  {
+   "viewport": "1280x720",
+   "screen": "credits",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "nodes": 48,
+     "sample": [
+      ".accent-pink > h3",
+      ".accent-pink > p:nth-child(2)"
+     ]
+    }
+   ],
+   "passes": 48,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 13
+    }
+   ]
+  },
+  {
+   "viewport": "1280x720",
+   "screen": "sandbox",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "nodes": 21,
+     "sample": [
+      ".accent-warning > h3",
+      "p:nth-child(2)"
+     ]
+    }
+   ],
+   "passes": 44,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 8
+    }
+   ]
+  },
+  {
+   "viewport": "1280x720",
+   "screen": "quick demo hub",
+   "violations": [],
+   "passes": 40,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 4
+    }
+   ]
+  },
+  {
+   "viewport": "390x844",
+   "screen": "intro gate",
+   "violations": [],
+   "passes": 19,
+   "incomplete": []
+  },
+  {
+   "viewport": "390x844",
+   "screen": "main menu",
+   "violations": [],
+   "passes": 38,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 11
+    }
+   ]
+  },
+  {
+   "viewport": "390x844",
+   "screen": "city map",
+   "violations": [],
+   "passes": 44,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 8
+    }
+   ]
+  },
+  {
+   "viewport": "390x844",
+   "screen": "briefing",
+   "violations": [],
+   "passes": 45,
+   "incomplete": [
+    {
+     "id": "aria-prohibited-attr",
+     "nodes": 5
+    },
+    {
+     "id": "color-contrast",
+     "nodes": 28
+    }
+   ]
+  },
+  {
+   "viewport": "390x844",
+   "screen": "detection",
+   "violations": [],
+   "passes": 40,
+   "incomplete": [
+    {
+     "id": "aria-prohibited-attr",
+     "nodes": 5
+    },
+    {
+     "id": "color-contrast",
+     "nodes": 51
+    }
+   ]
+  },
+  {
+   "viewport": "390x844",
+   "screen": "detection (after run)",
+   "violations": [],
+   "passes": 43,
+   "incomplete": [
+    {
+     "id": "aria-prohibited-attr",
+     "nodes": 10
+    },
+    {
+     "id": "color-contrast",
+     "nodes": 78
+    }
+   ]
+  },
+  {
+   "viewport": "390x844",
+   "screen": "result",
+   "violations": [],
+   "passes": 43,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 31
+    }
+   ]
+  },
+  {
+   "viewport": "390x844",
+   "screen": "mitigation",
+   "violations": [],
+   "passes": 47,
+   "incomplete": [
+    {
+     "id": "aria-prohibited-attr",
+     "nodes": 4
+    },
+    {
+     "id": "color-contrast",
+     "nodes": 43
+    }
+   ]
+  },
+  {
+   "viewport": "390x844",
+   "screen": "surface code",
+   "violations": [],
+   "passes": 41,
+   "incomplete": [
+    {
+     "id": "aria-prohibited-attr",
+     "nodes": 4
+    },
+    {
+     "id": "color-contrast",
+     "nodes": 30
+    }
+   ]
+  },
+  {
+   "viewport": "390x844",
+   "screen": "surface code (phenomenological)",
+   "violations": [],
+   "passes": 41,
+   "incomplete": [
+    {
+     "id": "aria-prohibited-attr",
+     "nodes": 4
+    },
+    {
+     "id": "color-contrast",
+     "nodes": 33
+    }
+   ]
+  },
+  {
+   "viewport": "390x844",
+   "screen": "optimization",
+   "violations": [],
+   "passes": 40,
+   "incomplete": [
+    {
+     "id": "aria-prohibited-attr",
+     "nodes": 3
+    },
+    {
+     "id": "color-contrast",
+     "nodes": 51
+    }
+   ]
+  },
+  {
+   "viewport": "390x844",
+   "screen": "N1 stage 1",
+   "violations": [],
+   "passes": 41,
+   "incomplete": [
+    {
+     "id": "aria-prohibited-attr",
+     "nodes": 9
+    },
+    {
+     "id": "color-contrast",
+     "nodes": 66
+    }
+   ]
+  },
+  {
+   "viewport": "390x844",
+   "screen": "codex",
+   "violations": [
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "nodes": 2,
+     "sample": [
+      ".tab[role=\"tab\"]:nth-child(2)",
+      ".tab[role=\"tab\"]:nth-child(3)"
+     ]
+    }
+   ],
+   "passes": 43,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 387
+    }
+   ]
+  },
+  {
+   "viewport": "390x844",
+   "screen": "settings",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "nodes": 15,
+     "sample": [
+      "div:nth-child(3) > .row > button",
+      ".accent-purple > p"
+     ]
+    }
+   ],
+   "passes": 44,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 15
+    }
+   ]
+  },
+  {
+   "viewport": "390x844",
+   "screen": "credits",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "nodes": 17,
+     "sample": [
+      ".row > button",
+      ".accent-pink > p:nth-child(2)"
+     ]
+    }
+   ],
+   "passes": 48,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 42
+    }
+   ]
+  },
+  {
+   "viewport": "390x844",
+   "screen": "sandbox",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "nodes": 22,
+     "sample": [
+      ".row:nth-child(1) > button",
+      ".accent-warning > h3"
+     ]
+    }
+   ],
+   "passes": 44,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 5
+    }
+   ]
+  },
+  {
+   "viewport": "390x844",
+   "screen": "quick demo hub",
+   "violations": [],
+   "passes": 40,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 1
+    }
+   ]
+  }
+ ]
+}

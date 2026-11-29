@@ -1,0 +1,84 @@
+{
+ "generated": "2026-11-28T16:14:17.538Z",
+ "machine": {
+  "cpus": 4,
+  "node": "v22.23.5"
+ },
+ "build": {
+  "js": {
+   "raw": 704315,
+   "gzip": 219153
+  },
+  "css": {
+   "raw": 49739,
+   "gzip": 13641
+  },
+  "fonts_woff2": {
+   "raw": 321420,
+   "gzip": 321886
+  },
+  "fonts_woff_unused_fallback": {
+   "raw": 0,
+   "gzip": 0
+  },
+  "campaign_json": {
+   "raw": 3609221,
+   "gzip": 180982
+  },
+  "total": {
+   "raw": 4685683,
+   "gzip": 736275
+  },
+  "files": 36
+ },
+ "load": {
+  "desktop": {
+   "to_interactive_menu_ms": {
+    "n": 3,
+    "mean": 260,
+    "p50": 309,
+    "p95": 328,
+    "max": 328
+   },
+   "transferred_bytes_uncompressed_server": 3854879
+  },
+  "mobile_like_throttled": {
+   "to_interactive_menu_ms": {
+    "n": 3,
+    "mean": 1798.33,
+    "p50": 1783,
+    "p95": 1869,
+    "max": 1869
+   },
+   "transferred_bytes_uncompressed_server": 414326
+  }
+ },
+ "runtime": {
+  "intro_frame_ms": {
+   "n": 502,
+   "mean": 17.93,
+   "p50": 16.7,
+   "p95": 33.3,
+   "max": 66.6
+  },
+  "intro_fps_mean": 55.8,
+  "intro_long_tasks_over_50ms": 0,
+  "intro_frames_over_33ms": 10,
+  "js_heap_mb_after_load": 11.9,
+  "mission_switch_ms_briefing_to_workspace": {
+   "D1": 81,
+   "M6": 77,
+   "C8": 65,
+   "O3": 53,
+   "N1": 80
+  },
+  "decoder_toggle_to_next_frame_ms_d5": {
+   "n": 40,
+   "mean": 16.3,
+   "p50": 16.6,
+   "p95": 22.5,
+   "max": 26.2
+  },
+  "js_heap_mb_after_five_missions": 11.9
+ }
+}

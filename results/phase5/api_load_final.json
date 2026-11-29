@@ -1,0 +1,52 @@
+{
+ "python": "3.12.3",
+ "machine_cpus": 4,
+ "max_concurrent": 4,
+ "health_sequential": {
+  "requests": 300,
+  "status_counts": {
+   "200": 300
+  },
+  "p50_ms": 1.2,
+  "p95_ms": 1.9,
+  "max_ms": 2.3,
+  "mean_ms": 1.2
+ },
+ "mixed_light_8_threads": {
+  "requests": 160,
+  "status_counts": {
+   "503": 60,
+   "200": 100
+  },
+  "p50_ms": 97.5,
+  "p95_ms": 382.2,
+  "max_ms": 830.2,
+  "mean_ms": 121.7
+ },
+ "heavy_burst_12_simultaneous": {
+  "requests": 12,
+  "status_counts": {
+   "200": 11,
+   "503": 1
+  },
+  "p50_ms": 877.8,
+  "p95_ms": 881.4,
+  "max_ms": 881.4,
+  "mean_ms": 771.1
+ },
+ "malformed_flood": {
+  "requests": 200,
+  "status_counts": {
+   "422": 150,
+   "413": 50
+  },
+  "p50_ms": 7.6,
+  "p95_ms": 9.1,
+  "max_ms": 9.6,
+  "mean_ms": 6.5
+ },
+ "server_cpu_seconds_total": 4.65,
+ "health_after_load": 200,
+ "server_alive": true,
+ "server_errors_5xx_other_than_503": 0
+}

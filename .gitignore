@@ -1,0 +1,39 @@
+# Local operating system and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Python environments and generated files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environments, build artifacts, caches
+.venv/
+node_modules/
+frontend/dist/
+*.egg-info/
+.coverage
+htmlcov/
+.vite/
+
+# generated audio previews (reproduce with: cd frontend && node e2e/audio_analysis.cjs ../results/phase5/audio_metrics.json ../results/phase5/audio_previews)
+results/phase5/audio_previews/
+frontend/dist-audiolab/
+.venv-iqm/
+
+# build output of scripts/make_release.py; the verified archive IS committed: it is copied into submission/release/ at release time
+release/
+!submission/release/

@@ -1,0 +1,110 @@
+{
+ "meta": {
+  "benchmark": "performance",
+  "profile": "standard",
+  "qta6": "0.1.0",
+  "source_revision": "ca36e31",
+  "software": {
+   "python": "3.12.3",
+   "qiskit": "2.6.2",
+   "qiskit-aer": "0.18.4",
+   "qiskit-paulice": "0.3",
+   "stim": "1.16.0",
+   "pymatching": "2.4.0",
+   "sinter": "1.16.0",
+   "numpy": "2.5.5",
+   "scipy": "1.18.1",
+   "networkx": "3.7",
+   "pandas": "3.1.1",
+   "matplotlib": "3.11.2",
+   "pydantic": "2.14.4",
+   "fastapi": "0.165.0"
+  },
+  "machine": {
+   "cpu_count": 4,
+   "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39"
+  },
+  "result_kind": "exact_numerical + monte_carlo (see per-row kind)"
+ },
+ "timings": {
+  "clifford_circuit_construction": {
+   "median_ms": 0.2289740000378515,
+   "p95_ms": 0.2890177000608673,
+   "reps": 15
+  },
+  "paulice_check_generation_k3": {
+   "median_ms": 9.97948299982454,
+   "p95_ms": 12.10104149995459,
+   "reps": 15
+  },
+  "aer_density_matrix_7q": {
+   "median_ms": 24.180304999845248,
+   "p95_ms": 30.54558240000915,
+   "reps": 15
+  },
+  "post_selection_exact_eval": {
+   "median_ms": 41.430716999911965,
+   "p95_ms": 51.588919899722896,
+   "reps": 15
+  },
+  "zne_global_fold_x5": {
+   "median_ms": 3.3757750002223474,
+   "p95_ms": 8.089631300026662,
+   "reps": 15
+  },
+  "mitigation_estimation_100_trials": {
+   "median_ms": 6.7126310000276135,
+   "p95_ms": 8.51199960025042,
+   "reps": 5
+  },
+  "stim_surface_d5_generation": {
+   "median_ms": 0.151361000007455,
+   "p95_ms": 0.23720219987808366,
+   "reps": 15
+  },
+  "detector_error_model_d5": {
+   "median_ms": 8.646096000120451,
+   "p95_ms": 10.424189200102774,
+   "reps": 15
+  },
+  "matching_init_d5": {
+   "median_ms": 2.085828999952355,
+   "p95_ms": 2.4261217001367186,
+   "reps": 15
+  },
+  "decode_single_shot_d5_us": {
+   "median_ms": 0.0036189999264024664,
+   "p95_ms": 0.004385350007396482,
+   "reps": 200
+  },
+  "decode_batch_2000_d5": {
+   "median_ms": 3.0578450000575685,
+   "p95_ms": 3.180127000041466,
+   "reps": 15
+  },
+  "batched_decode_throughput_shots_per_s_d5": {
+   "value": 654055.3886682768
+  },
+  "decode_batch_5000_d3": {
+   "median_ms": 1.4923200001248915,
+   "p95_ms": 1.6059056998074084,
+   "reps": 15
+  },
+  "decode_batch_5000_d5": {
+   "median_ms": 14.464059000147245,
+   "p95_ms": 16.22963169993454,
+   "reps": 15
+  },
+  "decode_batch_5000_d7": {
+   "median_ms": 48.12813299986374,
+   "p95_ms": 54.294646000107605,
+   "reps": 15
+  },
+  "pareto_front_500_candidates": {
+   "median_ms": 77.19316700013223,
+   "p95_ms": 97.79033030013122,
+   "reps": 15
+  }
+ },
+ "note": "median/p95 wall-clock on the recorded machine; cold-start costs (imports, first Aer call) are excluded by warm-up in the first rep"
+}

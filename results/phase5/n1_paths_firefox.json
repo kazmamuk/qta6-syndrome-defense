@@ -1,0 +1,22 @@
+{
+ "states_scanned": 15,
+ "raw_latex": [],
+ "browser": "firefox",
+ "version": "155.0",
+ "failing_plan": "0|none#unmitigated#3000#3",
+ "winning_plan": "2|none#readout#9000#5",
+ "checks": {
+  "nothing_spent_before_execute": true,
+  "failure_marked": true,
+  "alternate_ending_shown": true,
+  "advice_shown": true,
+  "not_saved_as_complete": true,
+  "retry_restores_full_budget": true,
+  "all_three_restored": true,
+  "success_ending_shown": true,
+  "saved_as_complete": true,
+  "no_raw_latex_visible": true
+ },
+ "issues": [],
+ "ok": true
+}

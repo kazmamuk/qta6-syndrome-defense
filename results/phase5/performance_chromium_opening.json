@@ -1,0 +1,98 @@
+{
+ "generated": "2026-11-28T17:52:02.555Z",
+ "machine": {
+  "cpus": 4,
+  "node": "v22.23.5"
+ },
+ "build": {
+  "js": {
+   "raw": 739648,
+   "gzip": 230159
+  },
+  "css": {
+   "raw": 53762,
+   "gzip": 14567
+  },
+  "fonts_woff2": {
+   "raw": 321420,
+   "gzip": 321886
+  },
+  "fonts_woff_unused_fallback": {
+   "raw": 0,
+   "gzip": 0
+  },
+  "campaign_json": {
+   "raw": 3609221,
+   "gzip": 180982
+  },
+  "total": {
+   "raw": 4725039,
+   "gzip": 748209
+  },
+  "files": 36
+ },
+ "load": {
+  "desktop": {
+   "to_interactive_menu_ms": {
+    "n": 3,
+    "mean": 217.33,
+    "p50": 211,
+    "p95": 230,
+    "max": 230
+   },
+   "transferred_bytes_uncompressed_server": 3967101
+  },
+  "mobile_like_throttled": {
+   "to_interactive_menu_ms": {
+    "n": 3,
+    "mean": 1481,
+    "p50": 1492,
+    "p95": 1513,
+    "max": 1513
+   },
+   "transferred_bytes_uncompressed_server": 427283
+  },
+  "desktop_to_first_poster_ms": {
+   "n": 3,
+   "mean": 156.67,
+   "p50": 156,
+   "p95": 170,
+   "max": 170
+  },
+  "mobile_like_throttled_to_first_poster_ms": {
+   "n": 3,
+   "mean": 1502,
+   "p50": 1467,
+   "p95": 1603,
+   "max": 1603
+  }
+ },
+ "runtime": {
+  "intro_frame_ms": {
+   "n": 539,
+   "mean": 20.25,
+   "p50": 16.7,
+   "p95": 33.4,
+   "max": 100
+  },
+  "intro_fps_mean": 49.4,
+  "intro_long_tasks_over_50ms": 1,
+  "intro_frames_over_33ms": 28,
+  "js_heap_mb_after_load": 12.7,
+  "mission_switch_ms_briefing_to_workspace": {
+   "D1": 49,
+   "M6": 70,
+   "C8": 68,
+   "O3": 62,
+   "N1": 50
+  },
+  "decoder_toggle_to_next_frame_ms_d5": {
+   "n": 40,
+   "mean": 16.56,
+   "p50": 16.6,
+   "p95": 18.8,
+   "max": 19.5
+  },
+  "js_heap_mb_after_five_missions": 12.7
+ }
+}

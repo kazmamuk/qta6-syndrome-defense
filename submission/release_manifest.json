@@ -1,0 +1,243 @@
+{
+ "project": "QTA6 \u2014 Quantum City",
+ "repository": "https://github.com/emreq3/quantumgrad",
+ "verified_at_commit": "428858d3ed8a7065dca060b28c5c51a71df4b374",
+ "note": "later commits may change documentation only; the static archive's VERSION.txt names the frontend source commit it was built from",
+ "files": [
+  {
+   "path": "submission/README.md",
+   "bytes": 1597,
+   "sha256": "cb1b8d277c6319ac42dee08bce7c4e3f89d0434ce9c51e77663d6d3a653fd153"
+  },
+  {
+   "path": "submission/SUBMIT_THIS.md",
+   "bytes": 7668,
+   "sha256": "44d80e8b462c7dff2db41a342dde783d8b3f77fd2f96ce51c7beb07dce7db30d"
+  },
+  {
+   "path": "submission/audio_previews/README.md",
+   "bytes": 1393,
+   "sha256": "a31d00eb1bd5d410c48e0c5b74534879078fea63928a8e993dbbdead46339042"
+  },
+  {
+   "path": "submission/audio_previews/sfx_back.mp3",
+   "bytes": 28884,
+   "sha256": "66f10f5719c78631fcdfcd343f6379dda7c8debb36070f8bc9a4fd686c40ad0f"
+  },
+  {
+   "path": "submission/audio_previews/sfx_briefing.mp3",
+   "bytes": 28884,
+   "sha256": "637f14bd87dfdb52a6788a6c088444bc14067b737228ec81cdcd3bc38d243bab"
+  },
+  {
+   "path": "submission/audio_previews/sfx_calibrated.mp3",
+   "bytes": 28884,
+   "sha256": "e5cb1d8719ba88568f4e36d40c6d54474e545f3c5e826a4184f131d1d4a8c5d0"
+  },
+  {
+   "path": "submission/audio_previews/sfx_checkOn.mp3",
+   "bytes": 28884,
+   "sha256": "b7f51b3b4cbab1dd665a6f91d461c07e68e0a35bd9cef35b2610f33f26276d0e"
+  },
+  {
+   "path": "submission/audio_previews/sfx_click.mp3",
+   "bytes": 28884,
+   "sha256": "9a9b5a612e14921e0492d212a1469ba60778719c13a5ee021c714280db2bf124"
+  },
+  {
+   "path": "submission/audio_previews/sfx_complete.mp3",
+   "bytes": 50200,
+   "sha256": "39647047a550f673212b1cb9370c2e84f15cf87a3ee7e234465d6cf722f2f084"
+  },
+  {
+   "path": "submission/audio_previews/sfx_confirm.mp3",
+   "bytes": 28884,
+   "sha256": "180bc760eb0e32fed572741329ea8e70fe955b65b2111cb397537b9e65f5e0e2"
+  },
+  {
+   "path": "submission/audio_previews/sfx_edge.mp3",
+   "bytes": 28884,
+   "sha256": "50caf69f9421575b59691ccc22d1fc51c16345188a9a3226ada63bd8d1f64cda"
+  },
+  {
+   "path": "submission/audio_previews/sfx_execute.mp3",
+   "bytes": 28884,
+   "sha256": "4b95e2601e167a0f3b0072c3a4d013ff35a48dcba10df151d3620074a924423b"
+  },
+  {
+   "path": "submission/audio_previews/sfx_expFail.mp3",
+   "bytes": 28884,
+   "sha256": "0166a4827cc97bb1f584b5453fc49c51171d4d24dbbb091693b50fe311d29158"
+  },
+  {
+   "path": "submission/audio_previews/sfx_expSuccess.mp3",
+   "bytes": 28884,
+   "sha256": "5c72b89ecf13b9cbeb00dd9aba723ffe8bf46ac0d8bfe3175d9372b8a7c4302c"
+  },
+  {
+   "path": "submission/audio_previews/sfx_failure.mp3",
+   "bytes": 38288,
+   "sha256": "57c3a1f62fb3b50f6b13de1156c55aa61cffdfd06ed4b6cb551335a1316c74a3"
+  },
+  {
+   "path": "submission/audio_previews/sfx_invalid.mp3",
+   "bytes": 28884,
+   "sha256": "85c8e3cf8f962950424094e922ed5a2e9dc3bcd4a19b974a7c703b9127549139"
+  },
+  {
+   "path": "submission/audio_previews/sfx_missionStart.mp3",
+   "bytes": 28884,
+   "sha256": "ef935910a35206a280157bdc36d0b7a0c3ff1a6582d7238282a6629f2bfceafd"
+  },
+  {
+   "path": "submission/audio_previews/sfx_select.mp3",
+   "bytes": 28884,
+   "sha256": "e09c4f419214ef1ba508f0ad5f6efe816097e5284edffd824ecd930d29d91cdf"
+  },
+  {
+   "path": "submission/audio_previews/sfx_spend.mp3",
+   "bytes": 28884,
+   "sha256": "47abd80f5874660f87abaa9bf627d2657da2624a66f1c713bfb19a4146d35db5"
+  },
+  {
+   "path": "submission/audio_previews/sfx_sting.mp3",
+   "bytes": 52707,
+   "sha256": "1d75da31e63c0ef709a06c5509970d790b63025ca01ba8f0a2a89f188869539b"
+  },
+  {
+   "path": "submission/audio_previews/sfx_success.mp3",
+   "bytes": 98474,
+   "sha256": "6ddceef86d90834d383d38e3e5dfb59f79b507a52be097f3acc7d3f9610329e9"
+  },
+  {
+   "path": "submission/audio_previews/sfx_syndrome.mp3",
+   "bytes": 28884,
+   "sha256": "dc5a687ace14edd43f97f019362a342766fc48eca6f0a800f80f7ba27cd45a53"
+  },
+  {
+   "path": "submission/audio_previews/sfx_tick.mp3",
+   "bytes": 28884,
+   "sha256": "a727cb2a6e7af38f6dc749275922aef56d9775fd2a309dd435f29b95c22e5dd4"
+  },
+  {
+   "path": "submission/audio_previews/sfx_undo.mp3",
+   "bytes": 28884,
+   "sha256": "b014fc2c5d87d9b5b7de4c364e859f2c26161d8485b9c053e28207e6101bc9a9"
+  },
+  {
+   "path": "submission/audio_previews/sfx_unlock.mp3",
+   "bytes": 28884,
+   "sha256": "094b4340fadc9041e02eaaa8a3f8423e64052e63735641a3fa76b545951ce0ba"
+  },
+  {
+   "path": "submission/audio_previews/track_campaign.mp3",
+   "bytes": 495640,
+   "sha256": "d9ce819592e1769583164fdfa8cb043a5085be47d3d3c92c5c1830abd1cb9b2a"
+  },
+  {
+   "path": "submission/audio_previews/track_lab.mp3",
+   "bytes": 523225,
+   "sha256": "a61492fa492eb42f33788b373906721bce1d5dc99adf5dc94090aa5769b40397"
+  },
+  {
+   "path": "submission/audio_previews/track_menu.mp3",
+   "bytes": 514761,
+   "sha256": "d4eab7fdf7a9ac084e433822aee7115f1b449982de858f6ebb0f19c0aa1c553c"
+  },
+  {
+   "path": "submission/audio_previews/track_sting.mp3",
+   "bytes": 52707,
+   "sha256": "240216b79cef1462bc8353a851b1defbbaa0986a8b72da8d6bf6b8776ce068d4"
+  },
+  {
+   "path": "submission/audio_previews/track_success.mp3",
+   "bytes": 98474,
+   "sha256": "a1ff90e9de1046df0206d087fa1e639acb48affb3b6e54fc1ec614b9dfb5dec6"
+  },
+  {
+   "path": "submission/audio_previews/track_tension.mp3",
+   "bytes": 461471,
+   "sha256": "8068d1be0bcb8c0b69a8fd64947625295e8d1d9fd093a240994eb24e8baf201d"
+  },
+  {
+   "path": "submission/demo/QTA6_demo.mp4",
+   "bytes": 3201447,
+   "sha256": "232b94ad360987a06989473e087ebc0ea3bac0eb5c0cc62316e11865e165bdb6"
+  },
+  {
+   "path": "submission/figures/correction_logical_vs_distance.png",
+   "bytes": 57258,
+   "sha256": "da020c2e83099004a15824a277bbaceeb3585e135c236a6e2dac423a3b03b797"
+  },
+  {
+   "path": "submission/figures/detection_fidelity_vs_acceptance.png",
+   "bytes": 63368,
+   "sha256": "71768332f7af9c8f1ce86e7521d7ed677c545a619e66d130cd1e68228d362dfc"
+  },
+  {
+   "path": "submission/figures/mitigation_mse_vs_shots.png",
+   "bytes": 141054,
+   "sha256": "8635d3983580f20f59768a768a2a347d64a4f6459deb008a120eab191aa7405b"
+  },
+  {
+   "path": "submission/figures/optimization_drift_regret.png",
+   "bytes": 54098,
+   "sha256": "09487761e23f9642ff0663849d58f8de3f668e0b03033610a32a5be12edc3043"
+  },
+  {
+   "path": "submission/presentation/QTA6_presentation.pdf",
+   "bytes": 720692,
+   "sha256": "01e4bfd407fca3a0ac9c00b8bac0703431e0eeeb74204fb1d6965d102a310723"
+  },
+  {
+   "path": "submission/presentation/QTA6_presentation.pptx",
+   "bytes": 2253765,
+   "sha256": "8cda76000d0e8ea085d141963aa2337bb45fd8eaffd94d71fd1ae0f5b6f90f79"
+  },
+  {
+   "path": "submission/project_writeup.md",
+   "bytes": 15867,
+   "sha256": "d5c11ac3f838c88cd9a6c84b1fe8825681f6034ad43ad07507486570d7d3231d"
+  },
+  {
+   "path": "submission/project_writeup.pdf",
+   "bytes": 2129542,
+   "sha256": "065346daba2de9e7dd9f15c440c9148573f78f011b9c33dc2b035343b8dd164d"
+  },
+  {
+   "path": "submission/project_writeup.tex",
+   "bytes": 21882,
+   "sha256": "cab05de8e31344a5786c008c5ac5d77f70128cc4e738eb04854f02a58084bc92"
+  },
+  {
+   "path": "submission/release/QTA6-v1.0-static.zip",
+   "bytes": 750127,
+   "sha256": "acdc563be25c33a72439386d605087310333eeed616da9419d8ccf5621ef83f6"
+  },
+  {
+   "path": "submission/release/QTA6-v1.0-static.zip.sha256",
+   "bytes": 87,
+   "sha256": "647c5ef0c66963afcec8ef7c4af4f27c861c0046af38bdb04b3fe22e3f64f3a6"
+  },
+  {
+   "path": "submission/screenshots/04_quick_demo.webp",
+   "bytes": 71780,
+   "sha256": "8d8ed67fecb9a3cfc682c1e176e34f16851f6c12520ed22f86600980c1eb72c1"
+  },
+  {
+   "path": "submission/screenshots/08_surface_code.webp",
+   "bytes": 80034,
+   "sha256": "faab1cd00d080f0cbb7db3e633fdeb847d202e08b98a3f31ff1de93dd64a2c4a"
+  },
+  {
+   "path": "submission/screenshots/10b_final_mission_restored.webp",
+   "bytes": 94614,
+   "sha256": "fee69663bb6d881a5782cd25a6442f6d965fd2b9b4be75f41b3847aaed4388c2"
+  },
+  {
+   "path": "notebooks/qta6_scientific_demo.ipynb",
+   "bytes": 173517,
+   "sha256": "972990768feb67a083d3530c9ae478b34cda840d42d82d4e18ac13ee5551902b"
+  }
+ ]
+}
