@@ -463,3 +463,5 @@ html[data-motion="reduced"] .def-hint, html[data-motion="reduced"] .def-fx-ring,
 .def-tc-scroll { overflow-x:auto; } .def-tc-table { border-collapse:collapse; font-size:.85rem; width:100%; }
 .def-tc-table th, .def-tc-table td { border-bottom:1px solid var(--line); padding:3px 8px; text-align:right; } .def-tc-table th { text-align:right; font-weight:700; }
 @media (max-width:520px) { .def-levels { grid-template-columns:1fr; } .def-tc-svg { min-width:540px; } }
+/* chart data table: fits a phone without sideways scrolling (headers wrap, tighter cells) */
+@media (max-width:520px) { .def-tc-table { table-layout:fixed; font-size:.72rem; } .def-tc-table th, .def-tc-table td { padding:3px 2px; white-space:normal; overflow-wrap:anywhere; text-align:center; } }

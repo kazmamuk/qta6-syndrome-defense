@@ -96,10 +96,10 @@ async function layoutRun(browser, vp, name) {
     let sawVerdict = false, summary = false;
     for (let round = 0; round < 14 && !summary; round++) {
       if (!(await page.locator(".def-verdict").count())) for (const q of [1, 4, 7]) await page.locator("g.def-q").nth(q).click({ force: true }).catch(() => {});
-      await Promise.race([page.waitForSelector(".def-verdict button", { timeout: 30000 }), page.getByRole("button", { name: /Play again/ }).waitFor({ timeout: 30000 })]).catch(() => {});
+      await Promise.race([page.locator(".def-verdict").getByRole("button", { name: /Continue/ }).waitFor({ timeout: 30000 }), page.getByRole("button", { name: /Play again/ }).waitFor({ timeout: 30000 })]).catch(() => {});
       if (await page.getByRole("button", { name: /Play again/ }).count()) { summary = true; break; }
       if (!sawVerdict) { sawVerdict = true; await page.waitForTimeout(300); await audit(page, "verdict", name); }
-      await page.locator(".def-verdict button").click();
+      await page.locator(".def-verdict").getByRole("button", { name: /Continue/ }).click();
       await page.waitForTimeout(150);
     }
     if (!summary && (await page.getByRole("button", { name: /Play again/ }).count())) summary = true;
@@ -137,8 +137,8 @@ async function gameplay(browser) {
     const cp = await page.waitForSelector(".def-verdict", { timeout: 14000 }).then(() => true).catch(() => false);
     record("checkpoint appears within ~12 s", cp);
     if (cp) {
-      await page.waitForSelector(".def-verdict button", { timeout: 15000 });
-      await page.locator(".def-verdict button").click();
+      await page.locator(".def-verdict").getByRole("button", { name: /Continue/ }).waitFor({ timeout: 15000 });
+      await page.locator(".def-verdict").getByRole("button", { name: /Continue/ }).click();
       await page.waitForTimeout(300);
       const gone = (await page.locator(".def-verdict").count()) === 0;
       const title1 = await page.locator(".def-side h3").first().textContent().catch(() => "");
