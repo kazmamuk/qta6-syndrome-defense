@@ -18,6 +18,18 @@ QuantumGrad Qiskit Fall Fest 2026 · **Beyond** track · McGill University chall
 
 The game needs **no server and no Python**: the campaign's simulation results were precomputed by the Python engine and are replayed in the browser (the interface says so). The game opens with a short illustrated sequence about four physicists (Bohr, Feynman, Bell, Shor) — press any key or tap to skip, sound is off until you turn it on. Press **Quick Demo** on the title screen for a guided path through six missions.
 
+## NEW — Syndrome Defense (real-time decoding)
+
+The campaign replays precomputed results. **Syndrome Defense** is the opposite: a real-time arcade mode in which **every number is computed live in the browser** (main menu → *Syndrome Defense*).
+
+* **You see what a real decoder sees.** Bit flips (and, from wave 5, phase flips) hit the data qubits of a rotated surface code every round, but the errors are **hidden**: only the stabilizer checks that touch an odd number of errors light up. Click qubits to fix them; a chain of errors lights only its two ends.
+* **Checkpoints are judged by a Union-Find decoder we implemented** (Delfosse & Nickerson 2021; growth by half-edges + peeling, [`frontend/src/defense/code.ts`](frontend/src/defense/code.ts)). Every few rounds it grows clusters from the lights you left (animated on screen), fixes them, and checks whether the residual is a logical operator. If so, you lose a shield.
+* **You vs Union-Find.** Each checkpoint also replays *the same noise* through the decoder alone, so the game tells you whether your corrections beat the algorithm, or whether they completed an error chain it would have avoided.
+* **Threshold as a gameplay decision.** Before each wave you pick the code distance d = 3, 5 or 7. The noise grows each wave. Below threshold a bigger code is safer; past it, a bigger code is **worse**, and the chooser shows the measured failure rates so the player can see the crossover. Those rates come from a Qiskit Aer simulation of the syndrome-extraction circuit, decoded with the same algorithm ([`scripts/defense_qiskit_validation.py`](scripts/defense_qiskit_validation.py), [`docs/defense_mode_validation.md`](docs/defense_mode_validation.md)).
+* **Model, stated plainly:** code-capacity noise (independent X/Z errors on data qubits, perfect stabilizer measurements). Measurement errors and circuit-level noise are not modelled in this mode.
+
+Tests: `frontend/tests/defense_code.test.ts` (stabilizer algebra, logical operators, decoder always clears the syndrome, corrects every weight ≤ (d−1)/2 error, threshold behaviour) and `frontend/tests/defense_game.test.ts` (noise schedule, checkpoints, scoring, counterfactual).
+
 ## Gameplay preview
 
 | | |

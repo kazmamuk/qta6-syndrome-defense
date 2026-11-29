@@ -1,0 +1,37 @@
+// Screenshots of Syndrome Defense from a running dev/preview server. Usage: node e2e/defense_shots.cjs <baseUrl> <outDir>
+const { chromium } = require("playwright");
+(async () => {
+  const [base = "http://127.0.0.1:5173/", out = "."] = process.argv.slice(2);
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  await page.goto(base);
+  await page.waitForTimeout(800);
+  await page.keyboard.press("Escape"); await page.mouse.click(5, 5); await page.waitForTimeout(800);
+  await page.screenshot({ path: `${out}/d0_menu.png` });
+  await page.getByRole("button", { name: /Syndrome Defense/ }).click();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `${out}/d1_help.png` });
+  await page.getByRole("button", { name: "Got it" }).click();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/d2_choose.png` });
+  await page.getByRole("button", { name: /d = 5/ }).click();
+  await page.waitForTimeout(1500 * 4.3);
+  await page.screenshot({ path: `${out}/d3_running.png` });
+  await page.getByLabel(/Practice: show errors/).check();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/d4_reveal.png` });
+  await page.getByLabel(/Practice: show errors/).uncheck();
+  await page.waitForSelector(".def-verdict", { timeout: 15000 });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${out}/d5_checkpoint_anim.png` });
+  await page.waitForSelector(".def-verdict button", { timeout: 15000 });
+  await page.screenshot({ path: `${out}/d6_verdict.png` });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/d7_mobile.png`, fullPage: true });
+  console.log(JSON.stringify({ errors }));
+  await browser.close();
+})();
