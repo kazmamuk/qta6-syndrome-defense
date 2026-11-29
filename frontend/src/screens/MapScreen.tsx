@@ -8,6 +8,7 @@ import { lockReason, type Json } from "../engine";
 import { preloadMath } from "../math";
 import { useSettings } from "../settings";
 import { useGame } from "../store";
+import { useUi } from "../ui";
 import { useEffect } from "react";
 import { DemoHub } from "./DemoHub";
 import { loadMissionScreen } from "./lazy";
@@ -28,6 +29,7 @@ export function MapScreen() {
 function CampaignMap() {
   const { data, progress, selectMission, go, isUnlocked, notice, mode } = useGame();
   const { sfx } = useSettings();
+  const { open } = useUi();
   const missions: Json[] = data?.missions ?? [];
   const districts: Json[] = data?.districts ?? [];
   const objective = useMemo(() => (data ? nextObjective(data, progress, isUnlocked) : null), [data, progress, isUnlocked]);
@@ -108,6 +110,12 @@ function CampaignMap() {
               <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={st.ms.length} aria-valuenow={st.done} aria-label={`${sd?.name} progress`}><i style={{ width: `${(100 * st.done) / Math.max(1, st.ms.length)}%` }} /></div>
             </div>
           </div>
+          {sel === "quantum_core" && (
+            <section className="next-card def-cta" aria-label="Syndrome Defense">
+              <div><strong>Syndrome Defense</strong> <span className="chip hot">Practice</span><br /><span className="muted small">Practise decoding in real time. Errors are hidden; read the lights and fix them before a chain crosses the code.</span></div>
+              <button className="primary" onClick={() => { sfx("confirm"); open("defense"); }}><Icon name="chip" /> Syndrome Defense</button>
+            </section>
+          )}
           <MissionList missions={st.ms} onStart={start} objectiveId={objective?.id} />
         </aside>
       </div>
