@@ -374,7 +374,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 .def-grow { stroke-linecap:round; pointer-events:none; } .def-grow.gx { stroke:var(--violet-deep); } .def-grow.gz { stroke:var(--orange-ink); }
 .def-grow.half { stroke-width:5; stroke-dasharray:6 6; opacity:.75; } .def-grow.full { stroke-width:8; opacity:.85; }
 .def-q.fix .fix-ring { fill:none; stroke:var(--success); stroke-width:4; animation:defPulse .6s ease-in-out infinite alternate; }
-.def-verdict { position:absolute; left:12px; right:12px; bottom:12px; background:#ffffffee; border:2px solid var(--line-2); border-radius:12px; padding:10px 14px; box-shadow:var(--shadow); animation:fadein .2s; }
+.def-verdict { position:static; margin:8px 4px 4px; background:#ffffffee; border:2px solid var(--line-2); border-radius:12px; padding:10px 14px; box-shadow:var(--shadow); animation:fadein .2s; }
 .def-verdict.good { border-color:var(--success); } .def-verdict.bad { border-color:var(--failure); }
 .def-verdict-title { font-family:var(--font-head); font-size:1.3rem; font-weight:700; margin:0; }
 .def-verdict.good .def-verdict-title { color:var(--success-ink); } .def-verdict.bad .def-verdict-title { color:var(--failure-ink); }

@@ -6,5 +6,6 @@ export default defineConfig({
   base: "./",
   plugins: [react()],
   server: { port: 5173, proxy: { "/api": "http://127.0.0.1:8000" } },
-  test: { environment: "jsdom", globals: true, setupFiles: ["./tests/setup.ts"] },
+  // testTimeout raised from the 5 s default: the opening tests render the whole app and time out on a loaded machine (they pass alone)
+  test: { environment: "jsdom", globals: true, setupFiles: ["./tests/setup.ts"], testTimeout: 20000 },
 });

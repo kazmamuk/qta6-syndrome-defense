@@ -12,9 +12,9 @@ import { isLogical, makeLattice, rng, syndrome, unionFind, type Lattice, type Pa
 export const TICKS_PER_CHECKPOINT = 6;
 export const CHECKPOINTS_PER_WAVE = 3;
 /** effective physical error rate per checkpoint interval, per error type, for waves 1..8 */
-export const WAVE_P = [0.02, 0.035, 0.05, 0.065, 0.08, 0.095, 0.11, 0.13] as const;
+export const WAVE_P = [0.035, 0.05, 0.065, 0.08, 0.095, 0.11, 0.13, 0.16] as const;
 /** from this wave (0-based) on, phase flips (Z errors) arrive as well */
-export const PHASE_FLIP_WAVE = 4;
+export const PHASE_FLIP_WAVE = 3;
 export const START_SHIELDS = 3;
 export const DISTANCES = [3, 5, 7] as const;
 
@@ -146,13 +146,16 @@ export function resolveCheckpoint(s: DefenseState, recordSteps = true): { state:
     playerClearedCorrect: s.stats.playerClearedCorrect + (playerCleared && !s.assist && !failed ? 1 : 0),
     assistedCheckpoints: s.stats.assistedCheckpoints + (s.assist ? 1 : 0),
   } : s.stats;
-  const shields = s.shields - (failed && counted ? 1 : 0);
+  let shields = s.shields - (failed && counted ? 1 : 0);
   let { wave, checkpoint } = s;
   checkpoint++;
   let phase: Phase = "running";
-  if (checkpoint >= CHECKPOINTS_PER_WAVE) { checkpoint = 0; wave++; phase = "setup"; }
-  if (wave >= WAVE_P.length) { phase = "won"; wave = WAVE_P.length - 1; }
   if (shields <= 0) phase = "over";
+  else if (checkpoint >= CHECKPOINTS_PER_WAVE) {
+    checkpoint = 0; wave++; phase = "setup";
+    shields = Math.min(START_SHIELDS, shields + 1); // surviving a wave repairs one shield
+    if (wave >= WAVE_P.length) { phase = "won"; wave = WAVE_P.length - 1; }
+  }
   const n = s.lat.n;
   return {
     verdict,

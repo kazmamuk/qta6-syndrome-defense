@@ -12,7 +12,10 @@ import {
 /** Syndrome Defense: a real-time surface-code arcade mode. Errors are hidden; the player reads the stabilizer lights and fixes qubits, and a
  *  Union-Find decoder (src/defense/code.ts) cleans up and judges every checkpoint — all computed live in the browser. */
 
-const U = 64, PAD = 56;
+// the board keeps the same pixel size for every distance (the qubit spacing shrinks instead), so dots never get blown up on small codes
+const BOARD = 560, PAD = 96;
+let U = (BOARD - 2 * PAD) / 2;
+const setScale = (d: number) => { U = (BOARD - 2 * PAD) / (d - 1); };
 const BEST_KEY = "qta6.defense.best";
 type Speed = "relaxed" | "normal" | "fast";
 const SPEED: Record<Speed, number> = { relaxed: 1.6, normal: 1, fast: 0.7 };
@@ -53,7 +56,8 @@ function edgeEnds(lat: Lattice, t: Pauli, e: number) {
 function Lattice2D({ s, anim, onFlip, hits }: { s: DefenseState; anim: { verdict: Verdict; step: number } | null; onFlip: (q: number) => void; hits: Set<number> }) {
   const { lat, d } = s;
   const synd = useMemo(() => syndromes(s), [s]);
-  const W = PAD * 2 + (d - 1) * U;
+  setScale(d);
+  const W = BOARD, rDot = Math.min(16, U * 0.2), rHit = Math.min(30, U * 0.45);
   const types = activeTypes(s.wave);
   const ufLayers: { t: Pauli; step: UfStep | null; correction: Uint8Array | null }[] = [];
   if (anim) for (const t of types) {
@@ -94,11 +98,11 @@ function Lattice2D({ s, anim, onFlip, hits }: { s: DefenseState; anim: { verdict
           <g key={q} className={`def-q ${hits.has(q) ? "hit" : ""} ${fixX || fixZ ? "fix" : ""}`} role="button" tabIndex={s.phase === "running" ? 0 : -1}
             aria-label={`Data qubit row ${j + 1}, column ${i + 1}. Apply ${s.tool}`} onClick={() => onFlip(q)}
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onFlip(q); } }}>
-            <circle cx={c.x} cy={c.y} r={24} className="hit-area" />
-            <circle cx={c.x} cy={c.y} r={12} className="dot" />
+            <circle cx={c.x} cy={c.y} r={rHit} className="hit-area" />
+            <circle cx={c.x} cy={c.y} r={rDot} className="dot" />
             {errX && <text x={c.x - 7} y={c.y - 14} className="def-err ex">X</text>}
             {errZ && <text x={c.x + 3} y={c.y - 14} className="def-err ez">Z</text>}
-            {(fixX || fixZ) && <circle cx={c.x} cy={c.y} r={19} className="fix-ring" />}
+            {(fixX || fixZ) && <circle cx={c.x} cy={c.y} r={rDot + 7} className="fix-ring" />}
           </g>
         );
       })}
@@ -143,6 +147,7 @@ function DistanceChooser({ s, onStart, qk }: { s: DefenseState; onStart: (d: num
           </button>
         ))}
       </div>
+      <p className="small">For comparison, an <strong>unprotected qubit</strong> fails with {pct(two ? 1 - (1 - p) * (1 - p) : p, 2)} per checkpoint.{rate(best) >= (two ? 1 - (1 - p) * (1 - p) : p) ? " At this noise level no code size beats doing nothing: the decoder makes as many mistakes as it fixes." : ""}</p>
       {rows[2] && rate(rows[2]) > rate(rows[0]) && <p className="def-alert"><Icon name="warn" /> Above the threshold: a bigger code is now <strong>worse</strong>. Errors pile up faster than distance can protect.</p>}
     </Panel>
   );
